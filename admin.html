@@ -1,0 +1,508 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Bord — Kadio Coiffure</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #1a1a1a;
+            color: #fff;
+            min-height: 100vh;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .header {
+            background: #2a2a2a;
+            border-bottom: 2px solid #C9A84C;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .header .logo { font-size: 28px; font-weight: bold; color: #C9A84C; }
+        .header .date { font-size: 14px; color: #aaa; margin-top: 5px; }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: #2a2a2a;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid #444;
+        }
+        .stat-card .value {
+            font-size: 36px;
+            font-weight: bold;
+            color: #C9A84C;
+        }
+        .stat-card .label {
+            font-size: 13px;
+            color: #aaa;
+            margin-top: 5px;
+        }
+        .stat-card.urgent { border-color: #e57373; }
+        .stat-card.urgent .value { color: #e57373; }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: 1px solid #444;
+            background: #2a2a2a;
+            color: #fff;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .tab-btn.active {
+            background: #C9A84C;
+            color: #1a1a1a;
+            border-color: #C9A84C;
+        }
+        
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        .card {
+            background: #2a2a2a;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+        .card h3 {
+            color: #C9A84C;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #444;
+        }
+        th {
+            color: #C9A84C;
+            font-weight: bold;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+        td { color: #fff; }
+        .badge { padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+        .badge-bronze { background: #cd7f32; color: #1a1a1a; }
+        .badge-argent { background: #c0c0c0; color: #1a1a1a; }
+        .badge-or { background: #ffd700; color: #1a1a1a; }
+        .badge-platine { background: #e5e4e2; color: #1a1a1a; }
+        
+        .alert-item {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .alert-urgent { background: #3d0a0a; border: 1px solid #e57373; }
+        .alert-attention { background: #3d2a0a; border: 1px solid #C9A84C; }
+        .alert-info { background: #1a3d0a; border: 1px solid #7cb342; }
+        .alert-item .message { flex: 1; }
+        .alert-item .time { color: #aaa; font-size: 12px; }
+        .alert-item button {
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: none;
+            background: #555;
+            color: #fff;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .alert-item button:hover { background: #C9A84C; color: #1a1a1a; }
+        
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            background: #C9A84C;
+            color: #1a1a1a;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn:hover { background: #b8953a; }
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+        .btn-danger {
+            background: #e57373;
+        }
+        
+        .login-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .login-screen input {
+            width: 100%;
+            max-width: 300px;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #444;
+            background: #1a1a1a;
+            color: #fff;
+            font-size: 18px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .login-screen button {
+            width: 100%;
+            max-width: 300px;
+            padding: 15px;
+            border-radius: 10px;
+            border: none;
+            background: #C9A84C;
+            color: #1a1a1a;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+    <div id="loginScreen" class="login-screen">
+        <div style="font-size: 32px; font-weight: bold; color: #C9A84C; margin-bottom: 30px;">✂️ Kadio Coiffure</div>
+        <input type="password" id="adminPin" placeholder="Code admin" maxlength="6">
+        <button onclick="login()">Connexion</button>
+    </div>
+    
+    <div id="mainScreen" class="hidden">
+        <div class="header">
+            <div class="logo">✂️ Kadio Coiffure — Tableau de Bord</div>
+            <div class="date" id="currentDate">--</div>
+        </div>
+        
+        <div class="container">
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="value" id="statPresent">0/6</div>
+                    <div class="label">Présents aujourd'hui</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value" id="statRetards">0</div>
+                    <div class="label">Retards</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value" id="statTaches">0</div>
+                    <div class="label">Tâches à faire</div>
+                </div>
+                <div class="stat-card urgent">
+                    <div class="value" id="statAlertes">0</div>
+                    <div class="label">Alertes actives</div>
+                </div>
+            </div>
+            
+            <div class="tabs">
+                <button class="tab-btn active" onclick="showTab('alertes')">🚨 Alertes</button>
+                <button class="tab-btn" onclick="showTab('employes')">👥 Employés</button>
+                <button class="tab-btn" onclick="showTab('taches')">🧹 Tâches</button>
+                <button class="tab-btn" onclick="showTab('feedback')">⭐ Feedback</button>
+                <button class="tab-btn" onclick="showTab('reclamations')">📨 Réclamations</button>
+                <button class="tab-btn" onclick="showTab('sanctions')">⚠️ Sanctions</button>
+                <button class="tab-btn" onclick="showTab('scores')">🏆 Scores</button>
+            </div>
+            
+            <div id="tab-alertes" class="tab-content active">
+                <div class="card">
+                    <h3>Alertes en cours</h3>
+                    <div id="alertesList">
+                        <div style="color: #888; font-size: 14px;">Aucune alerte</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="tab-employes" class="tab-content">
+                <div class="card">
+                    <h3>État des employés aujourd'hui</h3>
+                    <table id="employesTable">
+                        <tr>
+                            <th>Employé</th>
+                            <th>Statut</th>
+                            <th>Badge</th>
+                            <th>Arrivée</th>
+                            <th>Score</th>
+                            <th>Retards</th>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            
+            <div id="tab-taches" class="tab-content">
+                <div class="card">
+                    <h3>Tâches ménagères — Aujourd'hui</h3>
+                    <table id="tachesTable">
+                        <tr>
+                            <th>Tâche</th>
+                            <th>Statut</th>
+                            <th>Fait par</th>
+                            <th>Heure</th>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            
+            <div id="tab-feedback" class="tab-content">
+                <div class="card">
+                    <h3>⭐ Évaluations clients récentes</h3>
+                    <div id="feedbackList">
+                        <div style="color: #888; font-size: 14px;">Aucune évaluation</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="tab-reclamations" class="tab-content">
+                <div class="card">
+                    <h3>📨 Réclamations clients</h3>
+                    <div id="reclamationsList">
+                        <div style="color: #888; font-size: 14px;">Aucune réclamation</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="tab-sanctions" class="tab-content">
+                <div class="card">
+                    <h3>Historique des sanctions</h3>
+                    <div style="margin-bottom: 15px;">
+                        <button class="btn btn-small" onclick="addSanction()">+ Ajouter une sanction</button>
+                    </div>
+                    <table id="sanctionsTable">
+                        <tr>
+                            <th>Date</th>
+                            <th>Employé</th>
+                            <th>Niveau</th>
+                            <th>Motif</th>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            
+            <div id="tab-scores" class="tab-content">
+                <div class="card">
+                    <h3>Classement du mois</h3>
+                    <table id="scoresTable">
+                        <tr>
+                            <th>Rang</th>
+                            <th>Employé</th>
+                            <th>Score</th>
+                            <th>Badge</th>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            
+            <button onclick="logout()" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #e57373; background: transparent; color: #e57373; font-size: 14px; cursor: pointer; margin-top: 20px;">Déconnexion</button>
+        </div>
+    </div>
+    
+    <script>
+        const EMPLOYES = [
+            { id: 'wilfried', nom: 'Wilfried', phone: '+16136840208', badge: 'BRONZE', role: 'Barbier', taux: 14.40 },
+            { id: 'princesse', nom: 'Princesse', phone: '+15814430747', badge: 'BRONZE', role: 'Coiffeuse', taux: 0 },
+            { id: 'mariel', nom: 'Mariel', phone: '+15149535733', badge: 'BRONZE', role: 'Barbier', taux: 14.40 },
+            { id: 'aicha', nom: 'Aicha', phone: '+14383504840', badge: 'BRONZE', role: 'Coiffeuse', taux: 0 },
+            { id: 'ange', nom: 'Ange', phone: '+15147553039', badge: 'BRONZE', role: 'Coiffeuse', taux: 0 },
+            { id: 'othi', nom: 'Othi', phone: '+15149845970', badge: 'BRONZE', role: 'Locticienne/Barbier', taux: 17.65 }
+        ];
+        
+        const TACHES = [
+            'Laver les assiettes et verres',
+            'Vider les poubelles du salon',
+            'Passer l\'aspirateur',
+            'Vérifier apparence et propreté',
+            'S\'assurer du bon parfum d\'ambiance',
+            'Allumer musique ou télévision',
+            'Préparer boissons et grignotines'
+        ];
+        
+        function login() {
+            if (document.getElementById('adminPin').value === '190547') {
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('mainScreen').classList.remove('hidden');
+                updateDashboard();
+            } else {
+                alert('Code incorrect');
+            }
+        }
+        
+        function showTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-' + tab).classList.add('active');
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+        
+        function updateDashboard() {
+            document.getElementById('currentDate').textContent = new Date().toLocaleDateString('fr-CA', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+            
+            // Stats
+            const today = new Date().toISOString().split('T')[0];
+            let presents = 0, retards = 0, tachesFaites = 0, alertes = 0;
+            
+            EMPLOYES.forEach(emp => {
+                const entries = JSON.parse(localStorage.getItem('kadio_pointage_' + today + '_' + emp.id) || '[]');
+                const last = entries[entries.length - 1];
+                if (last && (last.type === 'arrivee' || last.type === 'fin_pause')) presents++;
+                entries.forEach(e => { if (e.raison) retards++; });
+            });
+            
+            TACHES.forEach((tache, i) => {
+                if (localStorage.getItem('kadio_tache_' + today + '_' + i)) tachesFaites++;
+            });
+            
+            const alertesData = JSON.parse(localStorage.getItem('kadio_alertes') || '[]');
+            alertes = alertesData.filter(a => !a.traitee).length;
+            
+            document.getElementById('statPresent').textContent = `${presents}/${EMPLOYES.length}`;
+            document.getElementById('statRetards').textContent = retards;
+            document.getElementById('statTaches').textContent = `${tachesFaites}/${TACHES.length}`;
+            document.getElementById('statAlertes').textContent = alertes;
+            
+            // Employés
+            const empTable = document.getElementById('employesTable');
+            empTable.innerHTML = '<tr><th>Employé</th><th>Statut</th><th>Badge</th><th>Arrivée</th><th>Taux</th><th>Retards</th></tr>';
+            EMPLOYES.forEach(emp => {
+                const entries = JSON.parse(localStorage.getItem('kadio_pointage_' + today + '_' + emp.id) || '[]');
+                const last = entries[entries.length - 1];
+                let status = 'Absent';
+                let statusColor = '#e57373';
+                let arrivee = '--';
+                if (last) {
+                    if (last.type === 'arrivee' || last.type === 'fin_pause') { status = 'Présent'; statusColor = '#7cb342'; }
+                    else if (last.type === 'debut_pause') { status = 'En pause'; statusColor = '#C9A84C'; }
+                    if (last.type === 'arrivee') arrivee = new Date(last.time).toLocaleTimeString('fr-CA', {hour:'2-digit', minute:'2-digit'});
+                }
+                const retardsCount = entries.filter(e => e.raison).length;
+                empTable.innerHTML += `<tr><td>${emp.nom}<br><small style="color:#888">${emp.role}</small></td><td style="color:${statusColor}">${status}</td><td><span class="badge badge-${emp.badge.toLowerCase()}">${emp.badge}</span></td><td>${arrivee}</td><td>${emp.taux > 0 ? emp.taux + '$/h' : '--'}</td><td>${retardsCount}</td></tr>`;
+            });
+            
+            // Tâches
+            const tachesTable = document.getElementById('tachesTable');
+            tachesTable.innerHTML = '<tr><th>Tâche</th><th>Statut</th><th>Fait par</th><th>Heure</th></tr>';
+            TACHES.forEach((tache, i) => {
+                const fait = localStorage.getItem('kadio_tache_' + today + '_' + i);
+                const statut = fait ? '✅ Faite' : '❌ À faire';
+                const color = fait ? '#7cb342' : '#e57373';
+                tachesTable.innerHTML += `<tr><td>${tache}</td><td style="color:${color}">${statut}</td><td>${fait || '--'}</td><td>${fait ? 'Ce matin' : '--'}</td></tr>`;
+            });
+            
+            // Alertes
+            const alertesList = document.getElementById('alertesList');
+            if (alertesData.length === 0) {
+                alertesList.innerHTML = '<div style="color: #888; font-size: 14px;">Aucune alerte</div>';
+            } else {
+                alertesList.innerHTML = alertesData.filter(a => !a.traitee).map(a => {
+                    const colorClass = a.niveau === 'URGENT' ? 'alert-urgent' : a.niveau === 'ATTENTION' ? 'alert-attention' : 'alert-info';
+                    return `<div class="alert-item ${colorClass}"><div class="message">${a.message}</div><div class="time">${a.time}</div><button onclick="traiterAlerte(${a.id})">Traiter</button></div>`;
+                }).join('');
+            }
+            
+            // Sanctions
+            const sanctions = JSON.parse(localStorage.getItem('kadio_sanctions') || '[]');
+            const sanctionsTable = document.getElementById('sanctionsTable');
+            sanctionsTable.innerHTML = '<tr><th>Date</th><th>Employé</th><th>Niveau</th><th>Motif</th></tr>';
+            sanctions.forEach(s => {
+                sanctionsTable.innerHTML += `<tr><td>${s.date}</td><td>${s.employe}</td><td>${s.niveau}</td><td>${s.motif}</td></tr>`;
+            });
+            
+            // Scores
+            const scoresTable = document.getElementById('scoresTable');
+            scoresTable.innerHTML = '<tr><th>Rang</th><th>Employé</th><th>Score</th><th>Badge</th></tr>';
+            EMPLOYES.forEach((emp, i) => {
+                scoresTable.innerHTML += `<tr><td>${i+1}</td><td>${emp.nom}</td><td>--</td><td><span class="badge badge-${emp.badge.toLowerCase()}">${emp.badge}</span></td></tr>`;
+            });
+            // Feedback
+            const feedbackList = document.getElementById('feedbackList');
+            const allFeedback = JSON.parse(localStorage.getItem('kadio_feedback') || '[]');
+            if (allFeedback.length === 0) {
+                feedbackList.innerHTML = '<div style="color: #888; font-size: 14px;">Aucune évaluation</div>';
+            } else {
+                feedbackList.innerHTML = allFeedback.slice(-10).reverse().map(f => {
+                    const emp = EMPLOYES.find(e => e.id === f.employe_id);
+                    const color = f.moyenne >= 4 ? '#7cb342' : f.moyenne <= 2 ? '#e57373' : '#C9A84C';
+                    return `<div style="padding: 10px; border-bottom: 1px solid #333;">
+                        <div style="display:flex; justify-content:space-between;">
+                            <span style="color:#fff; font-weight:bold;">${emp ? emp.nom : 'Inconnu'}</span>
+                            <span style="color:${color}; font-weight:bold;">${f.moyenne}/5 ⭐</span>
+                        </div>
+                        <div style="color:#aaa; font-size:12px; margin-top:4px;">
+                            Accueil:${f.ratings.accueil} | Qualité:${f.ratings.qualite} | Propreté:${f.ratings.proprete} | Ambiance:${f.ratings.ambiance} | Respect:${f.ratings.respect}
+                        </div>
+                        ${f.commentaire ? `<div style="color:#ccc; font-size:13px; margin-top:4px; font-style:italic;">"${f.commentaire}"</div>` : ''}
+                    </div>`;
+                }).join('');
+            }
+            
+            // Réclamations
+            const reclamationsList = document.getElementById('reclamationsList');
+            const allReclamations = JSON.parse(localStorage.getItem('kadio_reclamations') || '[]');
+            if (allReclamations.length === 0) {
+                reclamationsList.innerHTML = '<div style="color: #888; font-size: 14px;">Aucune réclamation</div>';
+            } else {
+                reclamationsList.innerHTML = allReclamations.slice(-10).reverse().map(r => {
+                    return `<div style="padding: 10px; border-bottom: 1px solid #333; background: #3d0a0a; border-radius: 8px; margin-bottom: 8px;">
+                        <div style="display:flex; justify-content:space-between;">
+                            <span style="color:#e57373; font-weight:bold;">🚨 ${r.nom}</span>
+                            <span style="color:#aaa; font-size:12px;">${r.tracking_id}</span>
+                        </div>
+                        <div style="color:#ccc; font-size:13px; margin-top:4px;">${r.description}</div>
+                        <div style="color:#888; font-size:12px; margin-top:4px;">Tel: ${r.telephone} | Solution: ${r.solution}</div>
+                    </div>`;
+                }).join('');
+            }
+        }
+        
+        function traiterAlerte(id) {
+            let alertes = JSON.parse(localStorage.getItem('kadio_alertes') || '[]');
+            alertes = alertes.map(a => a.id === id ? {...a, traitee: true} : a);
+            localStorage.setItem('kadio_alertes', JSON.stringify(alertes));
+            updateDashboard();
+        }
+        
+        function addSanction() {
+            const employe = prompt('Nom de l\'employé:');
+            const niveau = prompt('Niveau (1, 2 ou 3):');
+            const motif = prompt('Motif:');
+            if (employe && niveau && motif) {
+                let sanctions = JSON.parse(localStorage.getItem('kadio_sanctions') || '[]');
+                sanctions.push({ date: new Date().toLocaleDateString('fr-CA'), employe, niveau, motif });
+                localStorage.setItem('kadio_sanctions', JSON.stringify(sanctions));
+                updateDashboard();
+            }
+        }
+        
+        function logout() {
+            document.getElementById('mainScreen').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('adminPin').value = '';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,560 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pointage — Tablette Kadio</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #1a1a1a;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .header {
+            background: #2a2a2a;
+            border-bottom: 2px solid #C9A84C;
+            padding: 10px 15px;
+            text-align: center;
+        }
+        .header .logo { font-size: 20px; font-weight: bold; color: #C9A84C; }
+        .header .date { font-size: 12px; color: #aaa; margin-top: 2px; }
+        
+        .code-display {
+            background: #2a2a2a;
+            margin: 8px 12px;
+            border-radius: 12px;
+            padding: 14px;
+            text-align: center;
+            border: 2px solid #C9A84C;
+        }
+        .code-display .label { font-size: 12px; color: #aaa; margin-bottom: 4px; }
+        .code-display .code {
+            font-size: 48px;
+            font-weight: bold;
+            color: #C9A84C;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 12px;
+        }
+        .code-display .timer {
+            font-size: 12px;
+            color: #e57373;
+            margin-top: 4px;
+        }
+        .code-display .timer.safe { color: #7cb342; }
+        
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 0 12px 10px;
+            gap: 8px;
+            overflow-y: auto;
+        }
+        
+        .field-label {
+            font-size: 13px;
+            color: #C9A84C;
+            font-weight: bold;
+            margin-top: 4px;
+        }
+        .phone-preview {
+            background: #1a1a1a;
+            border: 2px solid #444;
+            border-radius: 10px;
+            padding: 14px;
+            text-align: center;
+            font-size: 26px;
+            font-family: 'Courier New', monospace;
+            color: #fff;
+            min-height: 52px;
+            letter-spacing: 4px;
+        }
+        .phone-preview.empty { color: #555; letter-spacing: 6px; }
+        .phone-preview.valid { border-color: #7cb342; color: #7cb342; }
+        .phone-preview.error { border-color: #e57373; color: #e57373; }
+        
+        .code-preview {
+            background: #1a1a1a;
+            border: 2px solid #444;
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+            font-size: 26px;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 12px;
+            color: #C9A84C;
+            min-height: 52px;
+        }
+        .code-preview.empty { color: #555; letter-spacing: 6px; }
+        .code-preview.valid { border-color: #C9A84C; }
+        
+        .numpad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+        .numpad-btn {
+            background: #2a2a2a;
+            border: 2px solid #444;
+            border-radius: 10px;
+            padding: 16px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .numpad-btn:active { background: #C9A84C; color: #1a1a1a; transform: scale(0.95); }
+        .numpad-btn.wide { grid-column: span 2; font-size: 16px; }
+        .numpad-btn.accent { background: #C9A84C; color: #1a1a1a; border-color: #C9A84C; }
+        
+        .action-btns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .action-btn {
+            padding: 18px;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .action-btn:active { transform: scale(0.97); }
+        .btn-arrivee {
+            background: #2d5016;
+            color: #7cb342;
+        }
+        .btn-arrivee:active { background: #7cb342; color: #1a1a1a; }
+        .btn-depart {
+            background: #5c1919;
+            color: #e57373;
+        }
+        .btn-depart:active { background: #e57373; color: #1a1a1a; }
+        .btn-pause {
+            background: #4a3a1a;
+            color: #C9A84C;
+        }
+        .btn-pause:active { background: #C9A84C; color: #1a1a1a; }
+        .action-btn:disabled {
+            opacity: 0.25;
+            cursor: not-allowed;
+        }
+        
+        .status-msg {
+            position: fixed;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: bold;
+            display: none;
+            z-index: 100;
+            white-space: nowrap;
+        }
+        .status-msg.success { background: #1a3d0a; color: #7cb342; display: block; }
+        .status-msg.error { background: #3d0a0a; color: #e57373; display: block; }
+        .status-msg.info { background: #1a2a4a; color: #64b5f6; display: block; }
+        
+        .history-bar {
+            background: #2a2a2a;
+            border-radius: 8px;
+            padding: 8px 10px;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+        .history-bar h4 { color: #C9A84C; font-size: 11px; margin-bottom: 4px; }
+        .history-entry {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            padding: 2px 0;
+            border-bottom: 1px solid #333;
+        }
+        .history-entry:last-child { border-bottom: none; }
+        .history-entry .name { color: #fff; }
+        .history-entry .time { color: #aaa; }
+        .history-entry .type-arrivee { color: #7cb342; }
+        .history-entry .type-depart { color: #e57373; }
+        .history-entry .type-pause { color: #C9A84C; }
+        
+        .employee-info {
+            font-size: 15px;
+            color: #C9A84C;
+            text-align: center;
+            padding: 6px;
+            background: #1a1a1a;
+            border-radius: 8px;
+            border: 1px solid #C9A84C;
+            display: none;
+        }
+        .employee-info.show { display: block; }
+        
+        .retard-reason {
+            display: none;
+            background: #2a2a2a;
+            border-radius: 10px;
+            padding: 10px;
+            border: 1px solid #e57373;
+        }
+        .retard-reason.show { display: block; }
+        .retard-reason input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #444;
+            background: #1a1a1a;
+            color: #fff;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        .retard-reason button {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            background: #C9A84C;
+            color: #1a1a1a;
+            font-weight: bold;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">✂️ Kadio Coiffure</div>
+        <div class="date" id="date">--</div>
+    </div>
+    
+    <div class="code-display">
+        <div class="label">Code actuel — entrez-le pour pointer</div>
+        <div class="code" id="currentCode">----</div>
+        <div class="timer" id="timer">Nouveau code dans --:--</div>
+    </div>
+    
+    <div class="main">
+        <div class="field-label">📱 Votre numéro de téléphone</div>
+        <div class="employee-info" id="employeeInfo"></div>
+        <div class="phone-preview empty" id="phonePreview">_ _ _ _ _ _ _ _ _ _</div>
+        
+        <div class="field-label">🔑 Code à 4 chiffres</div>
+        <div class="code-preview empty" id="codePreview">_ _ _ _</div>
+        
+        <div class="retard-reason" id="retardReason">
+            <input type="text" id="retardInput" placeholder="Raison du retard (obligatoire)" maxlength="100">
+            <button onclick="confirmRetard()">Confirmer et pointer</button>
+        </div>
+        
+        <div class="numpad">
+            <button class="numpad-btn" onclick="pressKey('1')">1</button>
+            <button class="numpad-btn" onclick="pressKey('2')">2</button>
+            <button class="numpad-btn" onclick="pressKey('3')">3</button>
+            <button class="numpad-btn" onclick="pressKey('4')">4</button>
+            <button class="numpad-btn" onclick="pressKey('5')">5</button>
+            <button class="numpad-btn" onclick="pressKey('6')">6</button>
+            <button class="numpad-btn" onclick="pressKey('7')">7</button>
+            <button class="numpad-btn" onclick="pressKey('8')">8</button>
+            <button class="numpad-btn" onclick="pressKey('9')">9</button>
+            <button class="numpad-btn wide accent" onclick="pressKey('C')">🗑 EFFACER</button>
+            <button class="numpad-btn" onclick="pressKey('0')">0</button>
+        </div>
+        
+        <div class="action-btns">
+            <button class="action-btn btn-arrivee" id="btnArrivee" onclick="startPointage('arrivee')" disabled>
+                ✓ J'ARRIVE
+            </button>
+            <button class="action-btn btn-pause" id="btnPause" onclick="startPointage('debut_pause')" disabled>
+                ⏸ PAUSE
+            </button>
+            <button class="action-btn btn-pause" id="btnFinPause" onclick="startPointage('fin_pause')" disabled>
+                ▶ FIN PAUSE
+            </button>
+            <button class="action-btn btn-depart" id="btnDepart" onclick="startPointage('depart')" disabled>
+                ✗ JE PARTS
+            </button>
+        </div>
+        
+        <div class="history-bar" id="historyBar">
+            <h4>📊 Aujourd'hui</h4>
+            <div id="historyList"></div>
+        </div>
+    </div>
+    
+    <div class="status-msg" id="statusMsg"></div>
+    
+    <script>
+        const EMPLOYES = {
+            '+16136840208': { nom: 'Wilfried', id: 'wilfried', role: 'Barbier', taux: 14.40 },
+            '+15814430747': { nom: 'Princesse', id: 'princesse', role: 'Coiffeuse', taux: 0 },
+            '+15149535733': { nom: 'Mariel', id: 'mariel', role: 'Barbier', taux: 14.40 },
+            '+14383504840': { nom: 'Aicha', id: 'aicha', role: 'Coiffeuse', taux: 0 },
+            '+15147553039': { nom: 'Ange', id: 'ange', role: 'Coiffeuse', taux: 0 },
+            '+15149845970': { nom: 'Othi', id: 'othi', role: 'Locticienne/Barbier', taux: 17.65 }
+        };
+        
+        const HORAIRES = {
+            0: { ouvert: true, debut: 10, fin: 17, prise_poste: '9:30' },
+            1: { ouvert: true, debut: 12, fin: 19, prise_poste: '11:30' },
+            2: { ouvert: true, debut: 12, fin: 19, prise_poste: '11:30' },
+            3: { ouvert: true, debut: 10, fin: 19, prise_poste: '9:30' },
+            4: { ouvert: true, debut: 10, fin: 21, prise_poste: '9:30' },
+            5: { ouvert: true, debut: 10, fin: 21, prise_poste: '9:30' },
+            6: { ouvert: true, debut: 10, fin: 21, prise_poste: '9:30' }
+        };
+        
+        const CYCLE_MIN = 5;
+        
+        let phoneNumber = '';
+        let enteredCode = '';
+        let currentCode = '';
+        let codeExpiry = 0;
+        let currentEmployee = null;
+        let pendingType = null;
+        
+        function getToday() { return new Date().toISOString().split('T')[0]; }
+        function getCycleIndex() {
+            const now = new Date();
+            const minutes = now.getHours() * 60 + now.getMinutes();
+            return Math.floor(minutes / CYCLE_MIN);
+        }
+        function getCycleStart() {
+            const now = new Date();
+            const minutes = now.getHours() * 60 + now.getMinutes();
+            const cycleStart = Math.floor(minutes / CYCLE_MIN) * CYCLE_MIN;
+            const h = Math.floor(cycleStart / 60);
+            const m = cycleStart % 60;
+            return new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0, 0);
+        }
+        function generateCode() {
+            const seed = getToday() + '_' + getCycleIndex();
+            let hash = 0;
+            for (let i = 0; i < seed.length; i++) {
+                hash = ((hash << 5) - hash) + seed.charCodeAt(i);
+                hash = hash & 0xFFFFFFFF;
+            }
+            return (1000 + Math.abs(hash) % 9000).toString();
+        }
+        function updateCode() {
+            currentCode = generateCode();
+            document.getElementById('currentCode').textContent = currentCode;
+            const cycleStart = getCycleStart();
+            codeExpiry = cycleStart.getTime() + CYCLE_MIN * 60000;
+        }
+        function updateTimer() {
+            const remaining = Math.max(0, Math.floor((codeExpiry - Date.now()) / 1000));
+            const m = Math.floor(remaining / 60);
+            const s = remaining % 60;
+            const timerEl = document.getElementById('timer');
+            timerEl.textContent = `Nouveau code dans ${m}:${s.toString().padStart(2,'0')}`;
+            timerEl.className = remaining < 60 ? 'timer' : 'timer safe';
+            if (remaining === 0) updateCode();
+        }
+        
+        function formatPhone(digits) {
+            if (digits.length === 0) return '_ _ _ _ _ _ _ _ _ _';
+            if (digits.length <= 3) return digits;
+            if (digits.length <= 6) return digits.slice(0,3) + '-' + digits.slice(3);
+            return digits.slice(0,3) + '-' + digits.slice(3,6) + '-' + digits.slice(6);
+        }
+        
+        function checkPhone() {
+            const cleaned = phoneNumber.replace(/-/g, '');
+            let normalized;
+            if (cleaned.startsWith('1')) {
+                normalized = '+' + cleaned;
+            } else {
+                normalized = '+1' + cleaned;
+            }
+            const emp = EMPLOYES[normalized];
+            const infoEl = document.getElementById('employeeInfo');
+            if (emp) {
+                currentEmployee = emp;
+                infoEl.textContent = '✅ ' + emp.nom;
+                infoEl.className = 'employee-info show';
+                document.getElementById('phonePreview').className = 'phone-preview valid';
+            } else if (phoneNumber.length >= 10) {
+                currentEmployee = null;
+                infoEl.textContent = '❌ Numéro non reconnu';
+                infoEl.className = 'employee-info show';
+                document.getElementById('phonePreview').className = 'phone-preview error';
+            } else {
+                currentEmployee = null;
+                infoEl.className = 'employee-info';
+                document.getElementById('phonePreview').className = 'phone-preview';
+            }
+            updateButtons();
+        }
+        
+        function pressKey(key) {
+            if (key === 'C') {
+                phoneNumber = '';
+                enteredCode = '';
+            } else {
+                if (phoneNumber.length < 11) {
+                    phoneNumber += key;
+                } else if (enteredCode.length < 4) {
+                    enteredCode += key;
+                }
+            }
+            updatePreviews();
+            checkPhone();
+            updateButtons();
+        }
+        
+        function updatePreviews() {
+            const phoneEl = document.getElementById('phonePreview');
+            if (phoneNumber === '') {
+                phoneEl.textContent = '_ _ _ _ _ _ _ _ _ _';
+                phoneEl.className = 'phone-preview empty';
+            } else {
+                phoneEl.textContent = formatPhone(phoneNumber);
+            }
+            
+            const codeEl = document.getElementById('codePreview');
+            if (enteredCode === '') {
+                codeEl.textContent = '_ _ _ _';
+                codeEl.className = 'code-preview empty';
+            } else {
+                codeEl.textContent = enteredCode.padEnd(4, '_').split('').join(' ');
+                codeEl.className = 'code-preview';
+            }
+        }
+        
+        function updateButtons() {
+            const valid = currentEmployee && enteredCode.length === 4;
+            document.getElementById('btnArrivee').disabled = !valid;
+            document.getElementById('btnDepart').disabled = !valid;
+            document.getElementById('btnPause').disabled = !valid;
+            document.getElementById('btnFinPause').disabled = !valid;
+        }
+        
+        function showStatus(msg, type) {
+            const el = document.getElementById('statusMsg');
+            el.textContent = msg;
+            el.className = 'status-msg ' + type;
+            setTimeout(() => { el.className = 'status-msg'; }, 4000);
+        }
+        
+        function startPointage(type) {
+            if (!currentEmployee) { showStatus('Numéro non reconnu', 'error'); return; }
+            if (enteredCode.length !== 4) { showStatus('Entrez le code à 4 chiffres', 'error'); return; }
+            if (enteredCode !== currentCode) { showStatus('Code incorrect — vérifiez le code affiché en haut', 'error'); return; }
+            
+            const day = new Date().getDay();
+            const schedule = HORAIRES[day];
+            if (!schedule.ouvert) { showStatus('Salon fermé aujourd\'hui', 'error'); return; }
+            
+            const today = getToday();
+            const entries = JSON.parse(localStorage.getItem('kadio_pointage_' + today + '_' + currentEmployee.id) || '[]');
+            const last = entries[entries.length - 1];
+            
+            if (type === 'arrivee' && last && last.type === 'arrivee') {
+                showStatus('Arrivée déjà pointée. Pointez départ ou pause.', 'error'); return;
+            }
+            if (type === 'depart' && (!last || last.type === 'depart')) {
+                showStatus('Pointez arrivée d\'abord', 'error'); return;
+            }
+            if (type === 'debut_pause' && last && last.type === 'debut_pause') {
+                showStatus('Pause déjà commencée', 'error'); return;
+            }
+            if (type === 'fin_pause' && (!last || last.type !== 'debut_pause')) {
+                showStatus('Aucune pause en cours', 'error'); return;
+            }
+            
+            // Vérifier retard
+            if (type === 'arrivee') {
+                const now = new Date();
+                const hour = now.getHours() + now.getMinutes()/60;
+                const [h, m] = schedule.prise_poste.split(':');
+                const prisePosteMin = parseInt(h) + parseInt(m)/60;
+                // 5 min avant = ok, après = retard
+                if (hour > prisePosteMin + 0.083) { // 5 min = 0.083h
+                    const retardMin = Math.round((hour - prisePosteMin) * 60);
+                    pendingType = type;
+                    document.getElementById('retardReason').classList.add('show');
+                    showStatus(`Retard de ${retardMin} min. Raison obligatoire.`, 'info');
+                    return;
+                }
+            }
+            
+            doPointage(type);
+        }
+        
+        function confirmRetard() {
+            const raison = document.getElementById('retardInput').value.trim();
+            if (!raison) { showStatus('Veuillez entrer une raison', 'error'); return; }
+            document.getElementById('retardReason').classList.remove('show');
+            doPointage(pendingType, raison);
+            pendingType = null;
+        }
+        
+        function doPointage(type, raisonRetard) {
+            const now = new Date();
+            const today = getToday();
+            const entries = JSON.parse(localStorage.getItem('kadio_pointage_' + today + '_' + currentEmployee.id) || '[]');
+            
+            entries.push({ type, time: now.toISOString(), raison: raisonRetard || null });
+            localStorage.setItem('kadio_pointage_' + today + '_' + currentEmployee.id, JSON.stringify(entries));
+            
+            let retardMsg = '';
+            if (type === 'arrivee' && raisonRetard) {
+                const hour = now.getHours() + now.getMinutes()/60;
+                const schedule = HORAIRES[new Date().getDay()];
+                const [h, m] = schedule.prise_poste.split(':');
+                const prisePosteMin = parseInt(h) + parseInt(m)/60;
+                const retardMin = Math.round((hour - prisePosteMin) * 60);
+                retardMsg = ` (Retard ${retardMin}min)`;
+            }
+            
+            const typeLabels = { arrivee: '✓ Arrivée', depart: '✓ Départ', debut_pause: '⏸ Pause', fin_pause: '▶ Fin pause' };
+            showStatus(typeLabels[type] + ' — ' + now.toLocaleTimeString('fr-CA', {hour:'2-digit',minute:'2-digit'}) + retardMsg, 'success');
+            
+            phoneNumber = '';
+            enteredCode = '';
+            currentEmployee = null;
+            updatePreviews();
+            document.getElementById('employeeInfo').className = 'employee-info';
+            updateButtons();
+            renderHistory();
+        }
+        
+        function renderHistory() {
+            const list = document.getElementById('historyList');
+            const today = getToday();
+            let allEntries = [];
+            Object.keys(EMPLOYES).forEach(phone => {
+                const emp = EMPLOYES[phone];
+                const entries = JSON.parse(localStorage.getItem('kadio_pointage_' + today + '_' + emp.id) || '[]');
+                entries.forEach(e => allEntries.push({...e, nom: emp.nom}));
+            });
+            allEntries.sort((a, b) => new Date(b.time) - new Date(a.time));
+            list.innerHTML = allEntries.slice(0, 10).map(e => {
+                const t = new Date(e.time).toLocaleTimeString('fr-CA', {hour:'2-digit', minute:'2-digit'});
+                const typeClass = 'type-' + e.type;
+                const typeLabel = {arrivee: 'ARRIVÉE', depart: 'DÉPART', debut_pause: 'PAUSE', fin_pause: 'FIN PAUSE'}[e.type];
+                return `<div class="history-entry"><span class="name">${e.nom}</span><span class="${typeClass}">${typeLabel}</span><span class="time">${t}</span></div>`;
+            }).join('') || '<div style="color:#666;font-size:11px;">Aucun pointage aujourd\'hui</div>';
+        }
+        
+        function updateClock() {
+            document.getElementById('date').textContent = new Date().toLocaleDateString('fr-CA', {weekday:'long', day:'numeric', month:'long'});
+        }
+        
+        updateCode();
+        updateClock();
+        updatePreviews();
+        renderHistory();
+        setInterval(updateTimer, 1000);
+    </script>
+</body>
+</html>

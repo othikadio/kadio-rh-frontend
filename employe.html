@@ -1,0 +1,654 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon Espace — Kadio Coiffure</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #1a1a1a;
+            color: #fff;
+            min-height: 100vh;
+        }
+        .container { max-width: 500px; margin: 0 auto; padding: 20px; }
+        .header {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 2px solid #C9A84C;
+            margin-bottom: 20px;
+        }
+        .header .logo { font-size: 24px; font-weight: bold; color: #C9A84C; }
+        .header .subtitle { font-size: 14px; color: #aaa; margin-top: 5px; }
+        
+        .badge {
+            text-align: center;
+            padding: 20px;
+            background: #2a2a2a;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border: 2px solid #C9A84C;
+        }
+        .badge .emoji { font-size: 48px; }
+        .badge .level { font-size: 20px; font-weight: bold; color: #C9A84C; margin-top: 10px; }
+        .badge .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #333;
+            border-radius: 4px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+        .badge .progress-fill {
+            height: 100%;
+            background: #C9A84C;
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+        .badge .progress-text { font-size: 12px; color: #aaa; margin-top: 5px; }
+        
+        .card {
+            background: #2a2a2a;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .card h3 {
+            color: #C9A84C;
+            font-size: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .card .row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #333;
+            font-size: 14px;
+        }
+        .card .row:last-child { border-bottom: none; }
+        .card .row .label { color: #aaa; }
+        .card .row .value { color: #fff; font-weight: bold; }
+        .card .row .value.good { color: #7cb342; }
+        .card .row .value.bad { color: #e57373; }
+        
+        .login-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .login-screen .logo { font-size: 32px; font-weight: bold; color: #C9A84C; margin-bottom: 30px; }
+        .login-screen input {
+            width: 100%;
+            max-width: 300px;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #444;
+            background: #1a1a1a;
+            color: #fff;
+            font-size: 18px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .login-screen input:focus { outline: none; border-color: #C9A84C; }
+        .login-screen button {
+            width: 100%;
+            max-width: 300px;
+            padding: 15px;
+            border-radius: 10px;
+            border: none;
+            background: #C9A84C;
+            color: #1a1a1a;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .login-screen .help {
+            color: #888;
+            font-size: 12px;
+            margin-top: 15px;
+            text-align: center;
+        }
+        
+        .hidden { display: none !important; }
+        
+        .btn-nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+        .btn-nav button {
+            padding: 10px 16px;
+            border-radius: 8px;
+            border: 1px solid #444;
+            background: #2a2a2a;
+            color: #fff;
+            font-size: 14px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-nav button.active {
+            background: #C9A84C;
+            color: #1a1a1a;
+            border-color: #C9A84C;
+        }
+        
+        .history-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #333;
+            font-size: 13px;
+        }
+        .history-item:last-child { border-bottom: none; }
+        .history-item .type-arrivee { color: #7cb342; }
+        .history-item .type-depart { color: #e57373; }
+        .history-item .type-pause { color: #C9A84C; }
+    </style>
+</head>
+<body>
+    <div id="loginScreen" class="login-screen">
+        <div class="logo">✂️ Kadio Coiffure</div>
+        <input type="text" id="loginPhone" placeholder="Votre numéro de téléphone" inputmode="numeric">
+        <input type="password" id="loginPin" placeholder="Votre code PIN (4 chiffres)" maxlength="4" inputmode="numeric">
+        <button onclick="login()">Connexion</button>
+        <div class="help">Première connexion? Entrez votre numéro et créez un PIN.</div>
+    </div>
+    
+    <div id="mainScreen" class="hidden">
+        <div class="container">
+            <div class="header">
+                <div class="logo">✂️ Kadio Coiffure</div>
+                <div class="subtitle" id="welcomeText">Bonjour</div>
+            </div>
+            
+            <div class="btn-nav">
+                <button class="active" onclick="showTab('dashboard')">Tableau</button>
+                <button onclick="showTab('pointages')">Pointages</button>
+                <button onclick="showTab('notes')">Notes</button>
+                <button onclick="showTab('recompenses')">Récompenses</button>
+                <button onclick="showTab('classement')">Classement</button>
+                <button onclick="showTab('reglement')">Règlement</button>
+            </div>
+            
+            <div id="tab-dashboard">
+                <div class="badge">
+                    <div class="emoji" id="badgeEmoji">🥉</div>
+                    <div class="level" id="badgeLevel">BRONZE</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="badgeProgress" style="width: 0%"></div>
+                    </div>
+                    <div class="progress-text" id="badgeProgressText">0 / 100 vers Argent</div>
+                </div>
+                
+                <div class="card">
+                    <h3>📊 Score du mois</h3>
+                    <div class="row">
+                        <span class="label">Score total</span>
+                        <span class="value" id="scoreTotal">--</span>
+                    </div>
+                    <div class="row">
+                        <span class="label">Classement</span>
+                        <span class="value" id="classement">--</span>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>📈 Détails du score</h3>
+                    <div class="row">
+                        <span class="label">Notes clients (35%)</span>
+                        <span class="value" id="scoreNotes">--</span>
+                    </div>
+                    <div class="row">
+                        <span class="label">Ponctualité (25%)</span>
+                        <span class="value" id="scorePonctualite">--</span>
+                    </div>
+                    <div class="row">
+                        <span class="label">Tâches ménagères (20%)</span>
+                        <span class="value" id="scoreTaches">--</span>
+                    </div>
+                    <div class="row">
+                        <span class="label">Service client (20%)</span>
+                        <span class="value" id="scoreService">--</span>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>⚠️ Sanctions</h3>
+                    <div id="sanctionsList">
+                        <div style="color: #888; font-size: 13px;">Aucune sanction</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="tab-pointages" class="hidden">
+                <div class="card">
+                    <h3>🕐 Pointages cette semaine</h3>
+                    <div class="history-list" id="pointagesList">
+                        <div style="color: #888; font-size: 13px;">Aucun pointage</div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>⏱️ Retards ce mois</h3>
+                    <div class="row">
+                        <span class="label">Nombre de retards</span>
+                        <span class="value" id="retardsCount">0</span>
+                    </div>
+                    <div class="row">
+                        <span class="label">Minutes de retard total</span>
+                        <span class="value" id="retardsMinutes">0</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="tab-notes" class="hidden">
+                <div class="card">
+                    <h3>⭐ Notes clients reçues</h3>
+                    <div id="notesClientsList">
+                        <div style="color: #888; font-size: 13px;">Aucune note ce mois</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="tab-recompenses" class="hidden">
+                <div class="card">
+                    <h3>💰 Mes récompenses</h3>
+                    <div class="row">
+                        <span class="label">Total ce mois</span>
+                        <span class="value good" id="totalRecompenses">0 $</span>
+                    </div>
+                    <div id="recompensesList">
+                        <div style="color: #888; font-size: 13px;">Aucune récompense ce mois</div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>🎯 Prochaine récompense</h3>
+                    <div id="nextReward">
+                        <div style="color: #888; font-size: 13px;">Chargement...</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="tab-classement" class="hidden">
+                <div class="card">
+                    <h3>🏆 Classement ce mois</h3>
+                    <div id="classementList">
+                        <div style="color: #888; font-size: 13px;">Chargement...</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="tab-reglement" class="hidden">
+                <div class="card">
+                    <h3>📋 Règlement intérieur — Kadio Coiffure</h3>
+                    <div style="font-size: 12px; line-height: 1.7; color: #ccc;">
+                        <p style="color: #C9A84C; font-weight: bold; margin-bottom: 10px;">📅 En vigueur du 15 juin 2026 au 15 août 2026 (période probation)</p>
+                        
+                        <p><strong style="color: #fff;">RÈGLE 1 — Arrivée 5 minutes avant</strong><br>
+                        Chaque employé doit arriver 5 minutes AVANT son heure officielle de prise de poste. Ces 5 minutes servent à :<br>
+                        • Allumer la musique ou la télévision pour créer une ambiance<br>
+                        • S'assurer que le salon sent bon (parfum d'ambiance, diffuseur)<br>
+                        • Vérifier que les postes de travail sont propres et prêts<br>
+                        • Préparer les boissons et grignotines disponibles<br>
+                        • Se préparer mentalement à recevoir les clients<br>
+                        <span style="color: #e57373;">⚠️ Arriver exactement à l'heure = RETARD. Arriver 5 min avant = la norme.</span></p>
+                        
+                        <p><strong style="color: #fff;">RÈGLE 2 — Pause de 60 minutes</strong><br>
+                        • Chaque employé a droit à 60 minutes de pause par jour<br>
+                        • La pause se déclare dans le système (bouton Début pause / Fin pause)<br>
+                        • Les employés s'organisent pour que le salon ne soit jamais vide<br>
+                        • Pause > 60 min sans autorisation = temps non rémunéré<br>
+                        • Pause > 70 min = alerte automatique au propriétaire</p>
+                        
+                        <p><strong style="color: #fff;">RÈGLE 3 — Comportement général</strong><br>
+                        • 📵 Téléphone personnel INTERDIT quand un client est dans la chaise<br>
+                        • Tenue propre, soignée et professionnelle chaque jour<br>
+                        • Aucun commentaire négatif sur client/colègue/salon en zone client<br>
+                        • Le salon doit toujours sentir bon — chaque employé en est responsable<br>
+                        • Musique ou télévision allumée avant l'arrivée du premier client</p>
+                        
+                        <p><strong style="color: #fff;">RÈGLE 4 — Esprit d'équipe</strong><br>
+                        • Les tâches ménagères sont collectives — si non faites, toute l'équipe est sanctionnée<br>
+                        • Soutien mutuel — si un collègue est en retard, l'équipe couvre<br>
+                        • Score mensuel inclut une composante collective (tâches d'équipe)<br>
+                        • Sanctions collectives s'appliquent sans distinction</p>
+                        
+                        <p><strong style="color: #fff;">RÈGLE 5 — Système d'échelons</strong><br>
+                        4 niveaux : BRONZE → ARGENT → OR → PLATINE<br>
+                        • <strong>Argent</strong> : 30 jours sans retard + 2 notes clients ≥4/5 + 90% tâches → <span style="color: #7cb342;">20$ bonus</span><br>
+                        • <strong>Or</strong> : 60 jours sans retard + 5 notes ≥4/5 + 95% tâches + score ≥70 → <span style="color: #7cb342;">50$ bonus</span><br>
+                        • <strong>Platine</strong> : 90 jours sans retard + 10 notes ≥4/5 + 100% tâches + score ≥85 + Employé du Mois → <span style="color: #7cb342;">50$ bonus + 50$/trimestre</span></p>
+                        
+                        <p><strong style="color: #fff;">RÈGLE 6 — Système de sanctions</strong><br>
+                        3 paliers progressifs :<br>
+                        • <strong>1ère sanction</strong> : Avertissement écrit + descente d'un échelon<br>
+                        • <strong>2ème sanction</strong> : 1 journée sans salaire + descente d'un échelon<br>
+                        • <strong>3ème sanction</strong> : Fin d'emploi<br>
+                        Compteur remis à zéro le 1er janvier (sauf si 3ème sanction atteinte)</p>
+                        
+                        <p><strong style="color: #fff;">RÈGLE 7 — Score mensuel (Employé du Mois)</strong><br>
+                        Calcul automatique le dernier jour du mois :<br>
+                        • 35% Notes clients<br>
+                        • 25% Ponctualité (retards, arrivées à l'heure)<br>
+                        • 20% Tâches ménagères<br>
+                        • 20% Checklist service clientèle</p>
+                        
+                        <p style="color: #888; font-size: 11px; margin-top: 15px;">Ce règlement est obligatoire pour tous les employés. En signant votre contrat, vous acceptez ces règles.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <button onclick="logout()" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #e57373; background: transparent; color: #e57373; font-size: 14px; cursor: pointer; margin-top: 10px;">Déconnexion</button>
+        </div>
+    </div>
+    
+    <script>
+        const BADGES = {
+            'BRONZE': { emoji: '🥉', next: 'ARGENT', seuil: 100 },
+            'ARGENT': { emoji: '🥈', next: 'OR', seuil: 200 },
+            'OR': { emoji: '🥇', next: 'PLATINE', seuil: 300 },
+            'PLATINE': { emoji: '💎', next: null, seuil: null }
+        };
+        
+        let currentUser = null;
+        const API_URL = 'https://kadio-cerveau-production.up.railway.app';
+        
+        async function login() {
+            const phone = document.getElementById('loginPhone').value.trim().replace(/-/g, '');
+            const pin = document.getElementById('loginPin').value.trim();
+            
+            if (!phone || !pin) {
+                alert('Entrez votre numéro et votre PIN');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_URL}/api/auth/employe`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ telephone: phone, pin: pin })
+                });
+                const data = await response.json();
+                
+                if (!data.success) {
+                    if (data.firstLogin) {
+                        // Premier login, enregistrer PIN
+                        await fetch(`${API_URL}/api/auth/set-pin`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ telephone: phone, pin: pin })
+                        });
+                        alert('PIN créé ! Connectez-vous à nouveau.');
+                        return;
+                    }
+                    alert(data.message || 'Erreur de connexion');
+                    return;
+                }
+                
+                currentUser = data.employe;
+                localStorage.setItem('kadio_session', JSON.stringify(currentUser));
+                
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('mainScreen').classList.remove('hidden');
+                document.getElementById('welcomeText').textContent = 'Bonjour ' + currentUser.prenom;
+                
+                updateDashboard();
+                loadStats();
+                loadPointages();
+                loadNotes();
+                loadSanctions();
+            } catch (err) {
+                console.error('Erreur login:', err);
+                alert('Erreur de connexion au serveur. Mode hors ligne activé.');
+            }
+        }
+        
+        async function updateDashboard() {
+            if (!currentUser) return;
+            
+            const badge = BADGES[currentUser.badge] || BADGES['BRONZE'];
+            document.getElementById('badgeEmoji').textContent = badge.emoji;
+            document.getElementById('badgeLevel').textContent = currentUser.badge;
+            
+            try {
+                // Score
+                const scoreRes = await fetch(`${API_URL}/api/employes/${currentUser.id}/score`);
+                const score = await scoreRes.json();
+                
+                document.getElementById('scoreTotal').textContent = (score.total || 0) + '/100';
+                document.getElementById('scoreNotes').textContent = (score.note_clients || 0) + '/100';
+                document.getElementById('scorePonctualite').textContent = (score.ponctualite || 0) + '/100';
+                document.getElementById('scoreTaches').textContent = (score.taches || 0) + '/100';
+                document.getElementById('scoreService').textContent = (score.service || 0) + '/100';
+                
+                // Barre de progression vers prochain échelon
+                const progRes = await fetch(`${API_URL}/api/barre-progression/${currentUser.id}`);
+                const prog = await progRes.json();
+                
+                if (prog.pourcentage !== undefined) {
+                    document.getElementById('badgeProgress').style.width = prog.pourcentage + '%';
+                    document.getElementById('badgeProgressText').textContent = `${prog.pourcentage}% vers ${prog.prochain || 'Max'} — Bonus: ${prog.bonus || 0}$`;
+                } else {
+                    document.getElementById('badgeProgress').style.width = '100%';
+                    document.getElementById('badgeProgressText').textContent = 'Niveau maximum atteint — Bonus trimestriel: 50$';
+                }
+                
+                // Classement
+                const classRes = await fetch(`${API_URL}/api/classement`);
+                const classement = await classRes.json();
+                const maPosition = classement.findIndex(c => c.employe_id == currentUser.id) + 1;
+                document.getElementById('classement').textContent = maPosition > 0 ? `${maPosition}/${classement.length}` : '--';
+            } catch (err) {
+                console.log('Erreur score:', err);
+                document.getElementById('scoreTotal').textContent = '--';
+            }
+        }
+        
+        async function loadStats() {
+            if (!currentUser) return;
+            try {
+                const res = await fetch(`${API_URL}/api/employes/${currentUser.id}/stats`);
+                const stats = await res.json();
+                document.getElementById('retardsCount').textContent = stats.retards || 0;
+                document.getElementById('retardsMinutes').textContent = (stats.retards || 0) * 10;
+            } catch (err) {
+                console.log('Erreur stats:', err);
+            }
+        }
+        
+        async function loadPointages() {
+            if (!currentUser) return;
+            try {
+                const res = await fetch(`${API_URL}/api/pointage/${currentUser.id}`);
+                const pointages = await res.json();
+                
+                const list = document.getElementById('pointagesList');
+                if (pointages.length === 0) {
+                    list.innerHTML = '<div style="color: #888; font-size: 13px;">Aucun pointage</div>';
+                } else {
+                    list.innerHTML = pointages.slice(-10).reverse().map(e => {
+                        const t = new Date(e.heure_reelle).toLocaleTimeString('fr-CA', {hour:'2-digit', minute:'2-digit'});
+                        const typeLabel = {arrivee: 'ARRIVÉE', depart: 'DÉPART', debut_pause: 'PAUSE', fin_pause: 'FIN PAUSE'}[e.type];
+                        const typeClass = 'type-' + e.type;
+                        const retard = e.retard_minutes > 0 ? ` <span style="color:#e57373">(+${e.retard_minutes}min)</span>` : '';
+                        return `<div class="history-item"><span>${e.date_journee}</span><span class="${typeClass}">${typeLabel}${retard}</span><span>${t}</span></div>`;
+                    }).join('');
+                }
+            } catch (err) {
+                console.log('Erreur pointages:', err);
+                // Fallback localStorage
+                const today = new Date().toISOString().split('T')[0];
+                const entries = JSON.parse(localStorage.getItem('kadio_pointage_' + today + '_' + currentUser.id) || '[]');
+                const list = document.getElementById('pointagesList');
+                if (entries.length === 0) {
+                    list.innerHTML = '<div style="color: #888; font-size: 13px;">Aucun pointage</div>';
+                } else {
+                    list.innerHTML = entries.map(e => {
+                        const t = new Date(e.time).toLocaleTimeString('fr-CA', {hour:'2-digit', minute:'2-digit'});
+                        const typeLabel = {arrivee: 'ARRIVÉE', depart: 'DÉPART', debut_pause: 'PAUSE', fin_pause: 'FIN PAUSE'}[e.type];
+                        const typeClass = 'type-' + e.type;
+                        return `<div class="history-item"><span>${today}</span><span class="${typeClass}">${typeLabel}</span><span>${t}</span></div>`;
+                    }).join('');
+                }
+            }
+        }
+        
+        async function loadNotes() {
+            if (!currentUser) return;
+            try {
+                const res = await fetch(`${API_URL}/api/notes/employes/${currentUser.id}`);
+                const notes = await res.json();
+                
+                const list = document.getElementById('notesClientsList');
+                if (notes.length === 0) {
+                    list.innerHTML = '<div style="color: #888; font-size: 13px;">Aucune note ce mois</div>';
+                } else {
+                    list.innerHTML = notes.map(n => {
+                        const moyenne = Math.round((n.ponctualite + n.comportement + n.respect) / 3);
+                        const color = moyenne >= 4 ? '#7cb342' : moyenne <= 2 ? '#e57373' : '#C9A84C';
+                        return `<div class="history-item"><span>${n.client_telephone || 'Client'}</span><span style="color:${color}">${moyenne}/5</span><span>${new Date(n.date_note).toLocaleDateString('fr-CA')}</span></div>`;
+                    }).join('');
+                }
+            } catch (err) {
+                console.log('Erreur notes:', err);
+                document.getElementById('notesClientsList').innerHTML = '<div style="color: #888; font-size: 13px;">Aucune note ce mois</div>';
+            }
+        }
+        
+        async function loadSanctions() {
+            if (!currentUser) return;
+            try {
+                const res = await fetch(`${API_URL}/api/sanctions`);
+                const allSanctions = await res.json();
+                const mySanctions = allSanctions.filter(s => s.employe_id == currentUser.id);
+                
+                const list = document.getElementById('sanctionsList');
+                if (mySanctions.length === 0) {
+                    list.innerHTML = '<div style="color: #888; font-size: 13px;">Aucune sanction</div>';
+                } else {
+                    list.innerHTML = mySanctions.map(s => {
+                        const niveauLabel = {1: '1ère', 2: '2ème', 3: '3ème'}[s.niveau];
+                        const color = s.niveau === 1 ? '#C9A84C' : s.niveau === 2 ? '#e57373' : '#d32f2f';
+                        return `<div class="history-item"><span>${new Date(s.date_sanction).toLocaleDateString('fr-CA')}</span><span style="color:${color}">${niveauLabel} sanction</span><span>${s.motif}</span></div>`;
+                    }).join('');
+                }
+            } catch (err) {
+                console.log('Erreur sanctions:', err);
+                document.getElementById('sanctionsList').innerHTML = '<div style="color: #888; font-size: 13px;">Aucune sanction</div>';
+            }
+        }
+        
+        async function loadRecompenses() {
+            if (!currentUser) return;
+            try {
+                const res = await fetch(`${API_URL}/api/recompenses/${currentUser.id}`);
+                const recompenses = await res.json();
+                
+                const list = document.getElementById('recompensesList');
+                const totalEl = document.getElementById('totalRecompenses');
+                
+                const total = recompenses.reduce((acc, r) => acc + (r.montant || 0), 0);
+                totalEl.textContent = total.toFixed(2) + ' $';
+                
+                if (recompenses.length === 0) {
+                    list.innerHTML = '<div style="color: #888; font-size: 13px;">Aucune récompense ce mois</div>';
+                } else {
+                    list.innerHTML = recompenses.map(r => {
+                        const date = new Date(r.date_recompense).toLocaleDateString('fr-CA');
+                        const typeLabel = {
+                            'montee_echelon': '📈 Montée d\'échelon',
+                            'bonus_trimestriel': '💎 Bonus trimestriel',
+                            'employe_du_mois': '🏆 Employé du mois'
+                        }[r.type] || r.type;
+                        return `<div class="history-item"><span>${typeLabel}</span><span class="value good">+${r.montant}$</span><span>${date}</span></div>`;
+                    }).join('');
+                }
+                
+                // Prochaine récompense
+                const progRes = await fetch(`${API_URL}/api/barre-progression/${currentUser.id}`);
+                const prog = await progRes.json();
+                document.getElementById('nextReward').innerHTML = `
+                    <div class="row"><span class="label">Prochain niveau</span><span class="value">${prog.prochain || 'Max'}</span></div>
+                    <div class="row"><span class="label">Bonus à la montée</span><span class="value good">${prog.bonus || 0}$</span></div>
+                    <div class="row"><span class="label">Progression</span><span class="value">${prog.pourcentage || 0}%</span></div>
+                    <div style="margin-top:10px; font-size:12px; color:#aaa;">Condition: ${prog.condition || 'Aucune'}</div>
+                `;
+            } catch (err) {
+                console.log('Erreur récompenses:', err);
+            }
+        }
+        
+        async function loadClassement() {
+            try {
+                const res = await fetch(`${API_URL}/api/classement`);
+                const classement = await res.json();
+                
+                const list = document.getElementById('classementList');
+                if (classement.length === 0) {
+                    list.innerHTML = '<div style="color: #888; font-size: 13px;">Aucun employé</div>';
+                } else {
+                    list.innerHTML = classement.map((c, i) => {
+                        const emoji = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `${i+1}.`;
+                        const isMe = c.employe_id == currentUser?.id;
+                        const bg = isMe ? 'background:#2a1a0a;' : '';
+                        return `<div class="history-item" style="${bg} padding:12px 0;">
+                            <span>${emoji} ${c.prenom}</span>
+                            <span style="color:#C9A84C">${c.badge}</span>
+                            <span class="value">${c.score}/100</span>
+                        </div>`;
+                    }).join('');
+                }
+            } catch (err) {
+                console.log('Erreur classement:', err);
+            }
+        }
+        
+        function showTab(tab) {
+            document.querySelectorAll('[id^="tab-"]').forEach(el => el.classList.add('hidden'));
+            document.getElementById('tab-' + tab).classList.remove('hidden');
+            document.querySelectorAll('.btn-nav button').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (tab === 'recompenses') loadRecompenses();
+            if (tab === 'classement') loadClassement();
+        }
+        
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('kadio_session');
+            document.getElementById('mainScreen').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('loginPhone').value = '';
+            document.getElementById('loginPin').value = '';
+        }
+        
+        // Auto-login si session existe
+        const saved = localStorage.getItem('kadio_session');
+        if (saved) {
+            currentUser = JSON.parse(saved);
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('mainScreen').classList.remove('hidden');
+            document.getElementById('welcomeText').textContent = 'Bonjour ' + currentUser.prenom;
+            updateDashboard();
+            loadStats();
+            loadPointages();
+            loadNotes();
+            loadSanctions();
+        }
+    </script>
+</body>
+</html>

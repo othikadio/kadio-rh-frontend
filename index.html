@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kadio Coiffure — Système de Gestion</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #1a1a1a;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+        .logo {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+        .title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #C9A84C;
+            margin-bottom: 5px;
+        }
+        .subtitle {
+            color: #aaa;
+            font-size: 16px;
+            margin-bottom: 40px;
+        }
+        .menu {
+            display: grid;
+            gap: 15px;
+        }
+        .menu-item {
+            background: #2a2a2a;
+            border: 2px solid #444;
+            border-radius: 15px;
+            padding: 25px;
+            text-decoration: none;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: all 0.3s;
+        }
+        .menu-item:hover {
+            border-color: #C9A84C;
+            background: #333;
+        }
+        .menu-item .icon {
+            font-size: 36px;
+        }
+        .menu-item .text {
+            text-align: left;
+        }
+        .menu-item .text h3 {
+            font-size: 20px;
+            color: #C9A84C;
+            margin-bottom: 5px;
+        }
+        .menu-item .text p {
+            font-size: 14px;
+            color: #aaa;
+        }
+        .footer {
+            margin-top: 40px;
+            color: #666;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">✂️</div>
+        <div class="title">Kadio Coiffure</div>
+        <div class="subtitle">Système de gestion des employés</div>
+        
+        <div class="menu">
+            <a href="/tablette" class="menu-item">
+                <div class="icon">📱</div>
+                <div class="text">
+                    <h3>Tablette de Pointage</h3>
+                    <p>Pour les employés — Pointer arrivée, départ, pause</p>
+                </div>
+            </a>
+            
+            <a href="/employe" class="menu-item">
+                <div class="icon">👤</div>
+                <div class="text">
+                    <h3>Espace Employé</h3>
+                    <p>Mon tableau de bord, score, badge, historique</p>
+                </div>
+            </a>
+            
+            <a href="/feedback" class="menu-item">
+                <div class="icon">⭐</div>
+                <div class="text">
+                    <h3>Évaluation Client</h3>
+                    <p>Noter le service après votre visite</p>
+                </div>
+            </a>
+            
+            <a href="/reclamation" class="menu-item">
+                <div class="icon">📨</div>
+                <div class="text">
+                    <h3>Réclamation</h3>
+                    <p>Vous avez un problème ? Parlez-nous</p>
+                </div>
+            </a>
+            
+            <a href="/admin" class="menu-item">
+                <div class="icon">👑</div>
+                <div class="text">
+                    <h3>Tableau de Bord Admin</h3>
+                    <p>Pour le propriétaire — Gestion complète</p>
+                </div>
+            </a>
+        </div>
+        
+        <div class="footer">
+            Kadio Coiffure & Esthétique — 615 Antoinette-Robidoux, Longueuil<br>
+            Système v1.0 — Juin 2026
+        </div>
+    </div>
+</body>
+</html>

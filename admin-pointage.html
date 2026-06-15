@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Pointage — Kadio Coiffure</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #1a1a1a; color: #fff; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        h1 { color: #C9A84C; margin-bottom: 20px; text-align: center; }
+        .date { text-align: center; color: #aaa; margin-bottom: 30px; }
+        .section { background: #2a2a2a; border-radius: 15px; padding: 25px; margin-bottom: 20px; border: 1px solid #C9A84C; }
+        .section h2 { color: #C9A84C; margin-bottom: 15px; font-size: 18px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #444; }
+        th { color: #C9A84C; font-weight: bold; }
+        td { color: #fff; }
+        .code { font-family: monospace; font-size: 20px; color: #C9A84C; font-weight: bold; }
+        .btn { background: #C9A84C; color: #1a1a1a; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .btn:hover { background: #b8953a; }
+        .total { font-size: 24px; color: #C9A84C; font-weight: bold; }
+        .hidden { display: none; }
+        .login { text-align: center; padding: 40px; }
+        .login input { padding: 12px; font-size: 18px; border-radius: 8px; border: 1px solid #444; background: #1a1a1a; color: #fff; text-align: center; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>✂️ Kadio Coiffure — Pointage</h1>
+        <div class="date" id="date"></div>
+        
+        <div id="login" class="section login">
+            <h2>🔐 Accès Admin</h2>
+            <input type="password" id="pin" placeholder="Code PIN" maxlength="6">
+            <br><button class="btn" onclick="checkPin()">Entrer</button>
+        </div>
+        
+        <div id="admin" class="hidden">
+            <div class="section">
+                <h2>🔑 Codes du jour</h2>
+                <p style="color: #aaa; margin-bottom: 15px;">Envoyez ces codes sur WhatsApp à chaque employé :</p>
+                <table id="codesTable">
+                    <tr><th>Employé</th><th>Téléphone</th><th>Code</th></tr>
+                </table>
+                <button class="btn" onclick="genererCodes()">🔄 Générer nouveaux codes</button>
+            </div>
+            
+            <div class="section">
+                <h2>⏱️ Heures travaillées aujourd'hui</h2>
+                <table id="hoursTable">
+                    <tr><th>Employé</th><th>Arrivée</th><th>Départ</th><th>Total</th></tr>
+                </table>
+            </div>
+            
+            <div class="section">
+                <h2>📊 QR Code du jour</h2>
+                <p style="color: #aaa; margin-bottom: 15px;">Imprimez et collez à l'entrée :</p>
+                <div id="qrcode" style="text-align: center;"></div>
+                <p style="text-align: center; margin-top: 10px; color: #C9A84C; font-family: monospace;" id="token"></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+        const EMPLOYES = {
+            'wilfried': { nom: 'Wilfried', phone: '+1 613-684-0208' },
+            'princesse': { nom: 'Princesse', phone: '+1 581-443-0747' },
+            'mariel': { nom: 'Mariel', phone: '+1 514-953-5733' },
+            'aicha': { nom: 'Aicha', phone: '+1 438-350-4840' },
+            'ange': { nom: 'Ange', phone: '+1 438-555-1234' },
+            'othi': { nom: 'Othi', phone: '+1 514-919-5970' }
+        };
+        
+        document.getElementById('date').textContent = new Date().toLocaleDateString('fr-CA', {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'});
+        
+        function checkPin() {
+            if (document.getElementById('pin').value === '190547') {
+                document.getElementById('login').classList.add('hidden');
+                document.getElementById('admin').classList.remove('hidden');
+                loadData();
+            } else {
+                alert('Code incorrect');
+            }
+        }
+        
+        function genererCodes() {
+            const codes = {};
+            Object.keys(EMPLOYES).forEach(id => {
+                codes[id] = Math.floor(1000 + Math.random() * 9000).toString();
+            });
+            localStorage.setItem('kadio_codes_' + getToday(), JSON.stringify(codes));
+            loadData();
+        }
+        
+        function getToday() {
+            return new Date().toISOString().split('T')[0];
+        }
+        
+        function getCodes() {
+            const data = localStorage.getItem('kadio_codes_' + getToday());
+            if (data) return JSON.parse(data);
+            // Générer si inexistant
+            genererCodes();
+            return getCodes();
+        }
+        
+        function getToken() {
+            const token = localStorage.getItem('kadio_token_' + getToday());
+            if (token) return token;
+            const newToken = Math.random().toString(36).substring(2, 10).toUpperCase();
+            localStorage.setItem('kadio_token_' + getToday(), newToken);
+            return newToken;
+        }
+        
+        function loadData() {
+            const codes = getCodes();
+            const token = getToken();
+            
+            // Afficher codes
+            const codesTable = document.getElementById('codesTable');
+            codesTable.innerHTML = '<tr><th>Employé</th><th>Téléphone</th><th>Code</th></tr>';
+            Object.keys(EMPLOYES).forEach(id => {
+                codesTable.innerHTML += `<tr><td>${EMPLOYES[id].nom}</td><td>${EMPLOYES[id].phone}</td><td class="code">${codes[id]}</td></tr>`;
+            });
+            
+            // Afficher token
+            document.getElementById('token').textContent = 'Token: ' + token;
+            
+            // Générer QR code
+            document.getElementById('qrcode').innerHTML = '';
+            const qr = new QRCode(document.getElementById('qrcode'), {
+                text: 'https://pointage-kadio.vercel.app/?token=' + token,
+                width: 200,
+                height: 200,
+                colorDark: '#1a1a1a',
+                colorLight: '#C9A84C'
+            });
+            
+            // Afficher heures
+            loadHours();
+        }
+        
+        function loadHours() {
+            const hoursTable = document.getElementById('hoursTable');
+            hoursTable.innerHTML = '<tr><th>Employé</th><th>Arrivée</th><th>Départ</th><th>Total</th></tr>';
+            
+            Object.keys(EMPLOYES).forEach(id => {
+                const data = localStorage.getItem('kadio_pointage_' + getToday() + '_' + id);
+                let arrivee = '-', depart = '-', total = '-';
+                
+                if (data) {
+                    const entries = JSON.parse(data);
+                    entries.forEach(e => {
+                        if (e.type === 'arrivee') arrivee = new Date(e.time).toLocaleTimeString('fr-CA', {hour: '2-digit', minute: '2-digit'});
+                        if (e.type === 'depart') depart = new Date(e.time).toLocaleTimeString('fr-CA', {hour: '2-digit', minute: '2-digit'});
+                    });
+                    
+                    // Calculer total
+                    let totalMs = 0;
+                    for (let i = 0; i < entries.length - 1; i += 2) {
+                        if (entries[i].type === 'arrivee' && entries[i+1] && entries[i+1].type === 'depart') {
+                            totalMs += new Date(entries[i+1].time) - new Date(entries[i].time);
+                        }
+                    }
+                    const hours = Math.floor(totalMs / 3600000);
+                    const mins = Math.floor((totalMs % 3600000) / 60000);
+                    total = hours + 'h' + mins.toString().padStart(2, '0');
+                }
+                
+                hoursTable.innerHTML += `<tr><td>${EMPLOYES[id].nom}</td><td>${arrivee}</td><td>${depart}</td><td class="total">${total}</td></tr>`;
+            });
+        }
+    </script>
+</body>
+</html>

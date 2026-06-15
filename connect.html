@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kadio Cerveau — Connexion</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #1a1a1a;
+      color: #fff;
+      min-height: 100vh;
+    }
+    .header {
+      padding: 20px;
+      text-align: center;
+      border-bottom: 1px solid #333;
+    }
+    .header h1 {
+      font-size: 1.5rem;
+      color: #C9A84C;
+      margin-bottom: 5px;
+    }
+    .header p { color: #888; font-size: 0.9rem; }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .section-title {
+      font-size: 1.1rem;
+      margin: 25px 0 15px;
+      color: #C9A84C;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: #2a2a2a;
+      border: 1px solid #333;
+      border-radius: 12px;
+      padding: 20px 15px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+    .card:hover {
+      border-color: #C9A84C;
+      transform: translateY(-2px);
+    }
+    .card.connected {
+      border-color: #4CAF50;
+      background: #1a3a1a;
+    }
+    .card.connected::after {
+      content: '✓';
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: #4CAF50;
+      color: white;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card .icon {
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+    .card .name {
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+    .card .desc {
+      font-size: 0.7rem;
+      color: #888;
+      margin-top: 4px;
+    }
+    .connect-btn {
+      margin-top: 30px;
+      text-align: center;
+    }
+    .connect-btn button {
+      background: #C9A84C;
+      color: #1a1a1a;
+      border: none;
+      padding: 15px 40px;
+      border-radius: 30px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .connect-btn button:hover {
+      background: #e0bc5a;
+      transform: scale(1.05);
+    }
+    .status-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #2a2a2a;
+      border-top: 1px solid #333;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .status-bar .connected-count {
+      color: #4CAF50;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🧠 Kadio Cerveau</h1>
+    <p>Connectez vos outils — L'IA gère le reste</p>
+  </div>
+
+  <div class="container">
+    <div class="section-title">📱 Réseaux sociaux</div>
+    <div class="grid">
+      <div class="card" onclick="connect('instagram')">
+        <div class="icon">📸</div>
+        <div class="name">Instagram</div>
+        <div class="desc">DM & Commentaires</div>
+      </div>
+      <div class="card" onclick="connect('facebook')">
+        <div class="icon">👤</div>
+        <div class="name">Facebook</div>
+        <div class="desc">Page & Messenger</div>
+      </div>
+      <div class="card" onclick="connect('tiktok')">
+        <div class="icon">🎵</div>
+        <div class="name">TikTok</div>
+        <div class="desc">Commentaires</div>
+      </div>
+      <div class="card" onclick="connect('twitter')">
+        <div class="icon">🐦</div>
+        <div class="name">Twitter/X</div>
+        <div class="desc">DM & Mentions</div>
+      </div>
+      <div class="card" onclick="connect('linkedin')">
+        <div class="icon">💼</div>
+        <div class="name">LinkedIn</div>
+        <div class="desc">Messages</div>
+      </div>
+      <div class="card" onclick="connect('pinterest')">
+        <div class="icon">📌</div>
+        <div class="name">Pinterest</div>
+        <div class="desc">Messages</div>
+      </div>
+    </div>
+
+    <div class="section-title">💬 Messagerie</div>
+    <div class="grid">
+      <div class="card" onclick="connect('whatsapp')">
+        <div class="icon">💬</div>
+        <div class="name">WhatsApp</div>
+        <div class="desc">Messages & Appels</div>
+      </div>
+      <div class="card" onclick="connect('telegram')">
+        <div class="icon">✈️</div>
+        <div class="name">Telegram</div>
+        <div class="desc">Bot & Messages</div>
+      </div>
+      <div class="card" onclick="connect('sms')">
+        <div class="icon">📱</div>
+        <div class="name">SMS</div>
+        <div class="desc">Texto</div>
+      </div>
+      <div class="card" onclick="connect('email')">
+        <div class="icon">✉️</div>
+        <div class="name">Email</div>
+        <div class="desc">SMTP</div>
+      </div>
+    </div>
+
+    <div class="section-title">💳 Paiement</div>
+    <div class="grid">
+      <div class="card" onclick="connect('square')">
+        <div class="icon">🟦</div>
+        <div class="name">Square</div>
+        <div class="desc">RDV & Paiement</div>
+      </div>
+      <div class="card" onclick="connect('stripe')">
+        <div class="icon">🟣</div>
+        <div class="name">Stripe</div>
+        <div class="desc">Paiement en ligne</div>
+      </div>
+      <div class="card" onclick="connect('paypal')">
+        <div class="icon">🟦</div>
+        <div class="name">PayPal</div>
+        <div class="desc">Paiement</div>
+      </div>
+      <div class="card" onclick="connect('shopify')">
+        <div class="icon">🛒</div>
+        <div class="name">Shopify</div>
+        <div class="desc">E-commerce</div>
+      </div>
+    </div>
+
+    <div class="section-title">📅 Calendrier</div>
+    <div class="grid">
+      <div class="card" onclick="connect('google-calendar')">
+        <div class="icon">📅</div>
+        <div class="name">Google Calendar</div>
+        <div class="desc">RDV</div>
+      </div>
+      <div class="card" onclick="connect('outlook')">
+        <div class="icon">📅</div>
+        <div class="name">Outlook</div>
+        <div class="desc">RDV</div>
+      </div>
+      <div class="card" onclick="connect('calendly')">
+        <div class="icon">📅</div>
+        <div class="name">Calendly</div>
+        <div class="desc">Disponibilités</div>
+      </div>
+    </div>
+
+    <div class="section-title">📊 CRM</div>
+    <div class="grid">
+      <div class="card" onclick="connect('hubspot')">
+        <div class="icon">🟠</div>
+        <div class="name">HubSpot</div>
+        <div class="desc">CRM</div>
+      </div>
+      <div class="card" onclick="connect('airtable')">
+        <div class="icon">🟡</div>
+        <div class="name">Airtable</div>
+        <div class="desc">Base de données</div>
+      </div>
+      <div class="card" onclick="connect('zoho')">
+        <div class="icon">🔵</div>
+        <div class="name">Zoho</div>
+        <div class="desc">CRM</div>
+      </div>
+    </div>
+
+    <div class="section-title">⭐ Avis</div>
+    <div class="grid">
+      <div class="card" onclick="connect('google-reviews')">
+        <div class="icon">⭐</div>
+        <div class="name">Google Reviews</div>
+        <div class="desc">Avis clients</div>
+      </div>
+      <div class="card" onclick="connect('yelp')">
+        <div class="icon">⭐</div>
+        <div class="name">Yelp</div>
+        <div class="desc">Avis</div>
+      </div>
+    </div>
+
+    <div class="connect-btn">
+      <button onclick="activateCerveau()">🚀 Activer mon Cerveau IA</button>
+    </div>
+  </div>
+
+  <div class="status-bar">
+    <span>Plateformes connectées : <span class="connected-count" id="connectedCount">0</span></span>
+    <span style="color: #888; font-size: 0.85rem;">Kadio Cerveau v1.0</span>
+  </div>
+
+  <script>
+    const connected = new Set();
+
+    function connect(platform) {
+      const card = event.currentTarget;
+      if (connected.has(platform)) {
+        connected.delete(platform);
+        card.classList.remove('connected');
+      } else {
+        connected.add(platform);
+        card.classList.add('connected');
+      }
+      document.getElementById('connectedCount').textContent = connected.size;
+    }
+
+    function activateCerveau() {
+      if (connected.size === 0) {
+        alert('Connecte au moins une plateforme !');
+        return;
+      }
+      alert('🧠 Kadio Cerveau est activé !\n\nL\'IA gère maintenant :\n' + Array.from(connected).map(p => '• ' + p).join('\n'));
+    }
+  </script>
+</body>
+</html>

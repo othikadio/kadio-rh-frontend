@@ -1,0 +1,159 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pointage — Kadio Coiffure</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #1a1a1a; color: #fff; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
+        .container { background: #2a2a2a; border-radius: 20px; padding: 40px; max-width: 450px; width: 100%; text-align: center; border: 1px solid #C9A84C; }
+        .logo { font-size: 28px; font-weight: bold; color: #C9A84C; margin-bottom: 5px; }
+        .subtitle { color: #aaa; margin-bottom: 10px; font-size: 14px; }
+        .token { background: #1a1a1a; border: 1px dashed #C9A84C; padding: 10px; border-radius: 8px; margin-bottom: 20px; font-family: monospace; font-size: 14px; color: #C9A84C; }
+        .clock { font-size: 42px; font-weight: bold; color: #fff; margin-bottom: 5px; font-family: monospace; }
+        .date { color: #aaa; font-size: 14px; margin-bottom: 20px; }
+        .employe-select { width: 100%; padding: 15px; border-radius: 10px; border: 1px solid #444; background: #1a1a1a; color: #fff; font-size: 16px; margin-bottom: 15px; text-align: center; }
+        .code-input { width: 100%; padding: 15px; border-radius: 10px; border: 1px solid #444; background: #1a1a1a; color: #fff; font-size: 24px; text-align: center; letter-spacing: 10px; margin-bottom: 15px; }
+        .code-input::placeholder { font-size: 14px; letter-spacing: normal; color: #666; }
+        .btn { width: 100%; padding: 18px; border: none; border-radius: 12px; font-size: 18px; font-weight: bold; cursor: pointer; transition: all 0.3s; margin-bottom: 12px; }
+        .btn-arrivee { background: #2d5016; color: #7cb342; }
+        .btn-arrivee:hover { background: #7cb342; color: #1a1a1a; }
+        .btn-depart { background: #5c1919; color: #e57373; }
+        .btn-depart:hover { background: #e57373; color: #1a1a1a; }
+        .status { margin-top: 15px; padding: 12px; border-radius: 8px; display: none; font-size: 14px; }
+        .status.success { background: #1a3d0a; color: #7cb342; display: block; }
+        .status.error { background: #3d0a0a; color: #e57373; display: block; }
+        .help { color: #888; font-size: 12px; margin-top: 15px; }
+        .help a { color: #C9A84C; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">✂️ Kadio Coiffure</div>
+        <div class="subtitle" id="subtitle">Pointage</div>
+        <div class="token" id="token">Token: --</div>
+        <div class="clock" id="clock">--:--</div>
+        <div class="date" id="date">--</div>
+        <select class="employe-select" id="employe">
+            <option value="">Choisir votre nom...</option>
+            <option value="wilfried">Wilfried</option>
+            <option value="princesse">Princesse</option>
+            <option value="mariel">Mariel</option>
+            <option value="aicha">Aicha</option>
+            <option value="ange">Ange</option>
+            <option value="othi">Othi</option>
+        </select>
+        <input type="text" class="code-input" id="code" placeholder="Code à 4 chiffres" maxlength="4" inputmode="numeric">
+        <button class="btn btn-arrivee" onclick="pointer('arrivee')">✓ J'ARRIVE</button>
+        <button class="btn btn-depart" onclick="pointer('depart')">✗ JE PARTS</button>
+        <div class="status" id="status"></div>
+        <div class="help">
+            💡 Code reçu sur WhatsApp ce matin<br>
+            <a href="#" onclick="renvoyerCode()">Renvoyer mon code</a>
+        </div>
+    </div>
+
+    <script>
+        // Récupérer le token de l'URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const token = urlParams.get('token');
+        const validToken = localStorage.getItem('kadio_token_' + getToday());
+        
+        if (!token || token !== validToken) {
+            document.getElementById('token').textContent = '⚠️ QR Code invalide ou expiré';
+            document.getElementById('token').style.color = '#e57373';
+            document.querySelector('.btn-arrivee').disabled = true;
+            document.querySelector('.btn-depart').disabled = true;
+        } else {
+            document.getElementById('token').textContent = '✅ Token validé';
+        }
+        
+        function getToday() { return new Date().toISOString().split('T')[0]; }
+        
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').textContent = now.toLocaleTimeString('fr-CA', {hour12: false, hour: '2-digit', minute: '2-digit'});
+            document.getElementById('date').textContent = now.toLocaleDateString('fr-CA', {weekday: 'long', day: 'numeric', month: 'long'});
+        }
+        setInterval(updateClock, 1000); updateClock();
+        
+        function showStatus(msg, type) {
+            const s = document.getElementById('status');
+            s.textContent = msg; s.className = 'status ' + type;
+            setTimeout(() => s.style.display = 'none', 5000);
+        }
+        
+        function getCodes() {
+            const data = localStorage.getItem('kadio_codes_' + getToday());
+            return data ? JSON.parse(data) : {};
+        }
+        
+        function pointer(type) {
+            const employe = document.getElementById('employe').value;
+            const code = document.getElementById('code').value;
+            
+            if (!employe) { showStatus('Choisissez votre nom', 'error'); return; }
+            if (!code || code.length !== 4) { showStatus('Entrez les 4 chiffres', 'error'); return; }
+            
+            // Vérifier token
+            if (!token || token !== validToken) {
+                showStatus('QR Code invalide. Demandez à Othi le nouveau QR.', 'error');
+                return;
+            }
+            
+            // Vérifier code
+            const codes = getCodes();
+            if (!codes[employe] || codes[employe] !== code) {
+                showStatus('Code incorrect. Vérifiez sur WhatsApp.', 'error');
+                return;
+            }
+            
+            // Vérifier horaires
+            const HORAIRES = {
+                0: { ouvert: true, debut: 10, fin: 17 },
+                1: { ouvert: true, debut: 12, fin: 19 },
+                2: { ouvert: true, debut: 12, fin: 19 },
+                3: { ouvert: true, debut: 10, fin: 19 },
+                4: { ouvert: true, debut: 10, fin: 21 },
+                5: { ouvert: true, debut: 10, fin: 21 },
+                6: { ouvert: true, debut: 10, fin: 21 }
+            };
+            const day = new Date().getDay();
+            const schedule = HORAIRES[day];
+            if (!schedule.ouvert) { showStatus('Salon fermé aujourd\'hui', 'error'); return; }
+            
+            // Vérifier double-pointage
+            const entries = JSON.parse(localStorage.getItem('kadio_pointage_' + getToday() + '_' + employe) || '[]');
+            const last = entries[entries.length - 1];
+            if (type === 'arrivee' && last && last.type === 'arrivee') { showStatus('Arrivée déjà pointée', 'error'); return; }
+            if (type === 'depart' && (!last || last.type === 'depart')) { showStatus('Pointez arrivée d\'abord', 'error'); return; }
+            
+            // Vérifier retard
+            const now = new Date();
+            const hour = now.getHours() + now.getMinutes()/60;
+            let retard = '';
+            if (type === 'arrivee' && hour > schedule.debut + 0.083) { const retardMin = Math.round((hour - schedule.debut) * 60); retard = ' (Retard ' + retardMin + 'min)'; }
+            
+            // Enregistrer
+            entries.push({ type, time: now.toISOString() });
+            localStorage.setItem('kadio_pointage_' + getToday() + '_' + employe, JSON.stringify(entries));
+            
+            showStatus((type === 'arrivee' ? '✓ Arrivée ' : '✓ Départ ') + now.toLocaleTimeString('fr-CA') + retard, 'success');
+            document.getElementById('code').value = '';
+        }
+        
+        function renvoyerCode() {
+            const employe = document.getElementById('employe').value;
+            if (!employe) { showStatus('Choisissez d\'abord votre nom', 'error'); return; }
+            const codes = getCodes();
+            if (codes[employe]) {
+                showStatus('Votre code: ' + codes[employe] + ' (demandez à Othi de vous l\'envoyer sur WhatsApp)', 'success');
+            } else {
+                showStatus('Aucun code trouvé. Contactez Othi.', 'error');
+            }
+        }
+    </script>
+</body>
+</html>

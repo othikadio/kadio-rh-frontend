@@ -1,0 +1,221 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Réclamation — Kadio Coiffure</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #1a1a1a;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            max-width: 400px;
+            width: 100%;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header .logo { font-size: 36px; margin-bottom: 10px; }
+        .header h1 { font-size: 22px; color: #e57373; }
+        .header p { color: #aaa; font-size: 14px; margin-top: 5px; }
+        
+        .card {
+            background: #2a2a2a;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+        .card h3 {
+            color: #C9A84C;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+        .card p {
+            font-size: 14px;
+            color: #ccc;
+            margin-bottom: 15px;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #444;
+            background: #1a1a1a;
+            color: #fff;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #e57373;
+        }
+        textarea { min-height: 120px; resize: vertical; }
+        
+        .btn-submit {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: none;
+            background: #e57373;
+            color: #1a1a1a;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn-submit:hover { background: #d32f2f; }
+        
+        .success-msg {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+        .success-msg.show { display: block; }
+        .success-msg .emoji { font-size: 64px; }
+        .success-msg h2 { color: #C9A84C; margin: 20px 0; }
+        .success-msg p { color: #aaa; }
+        
+        .urgence {
+            background: #3d0a0a;
+            border: 1px solid #e57373;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .urgence h4 {
+            color: #e57373;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        .urgence p {
+            font-size: 13px;
+            color: #ccc;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="formContainer">
+        <div class="header">
+            <div class="logo">✂️</div>
+            <h1>Nous sommes désolés</h1>
+            <p>Votre satisfaction est notre priorité. Parlez-nous de ce qui s'est passé.</p>
+        </div>
+        
+        <div class="urgence">
+            <h4>🚨 Urgence médicale ?</h4>
+            <p>Si vous avez subi une blessure ou une réaction allergique, contactez immédiatement le propriétaire au 514-919-5970.</p>
+        </div>
+        
+        <div class="card">
+            <h3>📋 Votre réclamation</h3>
+            <p>Vos coordonnées (pour vous recontacter)</p>
+            <input type="text" id="nom" placeholder="Votre nom">
+            <input type="tel" id="telephone" placeholder="Votre numéro de téléphone">
+            <input type="email" id="email" placeholder="Votre email (optionnel)">
+            
+            <p style="margin-top:15px">Avez-vous déjà signalé ce problème ?</p>
+            <select id="signale">
+                <option value="non">Non, c'est la première fois</option>
+                <option value="oui">Oui, à l'accueil</option>
+                <option value="oui_employe">Oui, à un employé</option>
+            </select>
+            
+            <p style="margin-top:15px">Décrivez votre réclamation</p>
+            <textarea id="description" placeholder="Qu'est-ce qui s'est passé ? Comment pouvons-nous améliorer ?"></textarea>
+            
+            <p style="margin-top:15px">Qu'attendez-vous comme solution ?</p>
+            <select id="solution">
+                <option value="refaire">Refaire le service gratuitement</option>
+                <option value="remboursement">Remboursement</option>
+                <option value="excuses">Excuses du propriétaire</option>
+                <option value="autre">Autre (précisez)</option>
+            </select>
+            
+            <textarea id="solution_autre" placeholder="Précisez votre solution attendue" style="display:none; margin-top:10px;"></textarea>
+        </div>
+        
+        <button class="btn-submit" onclick="submitReclamation()">Envoyer ma réclamation</button>
+    </div>
+    
+    <div class="success-msg" id="successMsg">
+        <div class="emoji">📨</div>
+        <h2>Réclamation envoyée</h2>
+        <p>Le propriétaire va vous contacter sous 24h.<br>Numéro de suivi : <span id="trackingId" style="color:#C9A84C"></span></p>
+    </div>
+    
+    <script>
+        document.getElementById('solution').addEventListener('change', function() {
+            document.getElementById('solution_autre').style.display = this.value === 'autre' ? 'block' : 'none';
+        });
+        
+        function submitReclamation() {
+            const nom = document.getElementById('nom').value.trim();
+            const telephone = document.getElementById('telephone').value.trim();
+            const description = document.getElementById('description').value.trim();
+            
+            if (!nom || !telephone || !description) {
+                alert('Veuillez remplir les champs obligatoires');
+                return;
+            }
+            
+            const trackingId = 'REC-' + Date.now().toString(36).toUpperCase();
+            
+            const reclamation = {
+                tracking_id: trackingId,
+                nom: nom,
+                telephone: telephone,
+                email: document.getElementById('email').value.trim(),
+                signale: document.getElementById('signale').value,
+                description: description,
+                solution: document.getElementById('solution').value,
+                solution_autre: document.getElementById('solution_autre').value.trim(),
+                date: new Date().toISOString(),
+                statut: 'nouveau'
+            };
+            
+            // Sauvegarder
+            let allReclamations = JSON.parse(localStorage.getItem('kadio_reclamations') || '[]');
+            allReclamations.push(reclamation);
+            localStorage.setItem('kadio_reclamations', JSON.stringify(allReclamations));
+            
+            // Envoyer au backend
+            fetch('https://kadio-cerveau-production.up.railway.app/api/reclamation', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(reclamation)
+            }).catch(err => console.log('API offline:', err));
+            
+            // Créer alerte
+            let alertes = JSON.parse(localStorage.getItem('kadio_alertes') || '[]');
+            alertes.push({
+                id: Date.now(),
+                niveau: 'URGENT',
+                type: 'reclamation',
+                message: `🚨 RÉCLAMATION CLIENT — ${nom} (${telephone}) : ${description.substring(0, 100)}...`,
+                time: new Date().toLocaleString('fr-CA'),
+                traitee: false
+            });
+            localStorage.setItem('kadio_alertes', JSON.stringify(alertes));
+            
+            // Afficher succès
+            document.getElementById('formContainer').style.display = 'none';
+            document.getElementById('successMsg').classList.add('show');
+            document.getElementById('trackingId').textContent = trackingId;
+        }
+        
+        // Préremplir téléphone si passé en URL
+        const urlPhone = new URLSearchParams(window.location.search).get('phone');
+        if (urlPhone) document.getElementById('telephone').value = urlPhone;
+    </script>
+</body>
+</html>

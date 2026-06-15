@@ -1,0 +1,276 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Évaluez votre service — Kadio Coiffure</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #1a1a1a;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            max-width: 400px;
+            width: 100%;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header .logo { font-size: 36px; margin-bottom: 10px; }
+        .header h1 { font-size: 22px; color: #C9A84C; }
+        .header p { color: #aaa; font-size: 14px; margin-top: 5px; }
+        
+        .card {
+            background: #2a2a2a;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+        .card h3 {
+            color: #C9A84C;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+        .card .question {
+            margin-bottom: 20px;
+        }
+        .card .question p {
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        .stars {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        .star {
+            font-size: 32px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            opacity: 0.3;
+        }
+        .star:hover, .star.active {
+            opacity: 1;
+            transform: scale(1.2);
+        }
+        .star.active { color: #C9A84C; }
+        
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #444;
+            background: #1a1a1a;
+            color: #fff;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 80px;
+        }
+        textarea:focus { outline: none; border-color: #C9A84C; }
+        
+        .btn-submit {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: none;
+            background: #C9A84C;
+            color: #1a1a1a;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        .btn-submit:hover { background: #b8953a; }
+        .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+        
+        .success-msg {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+        .success-msg.show { display: block; }
+        .success-msg .emoji { font-size: 64px; }
+        .success-msg h2 { color: #C9A84C; margin: 20px 0; }
+        .success-msg p { color: #aaa; }
+        
+        .complaint-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .complaint-link a {
+            color: #e57373;
+            text-decoration: none;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="formContainer">
+        <div class="header">
+            <div class="logo">✂️</div>
+            <h1>Comment s'est passé votre service ?</h1>
+            <p id="employeName">Votre coiffeur va recevoir votre évaluation</p>
+        </div>
+        
+        <div class="card">
+            <h3>⭐ Évaluez votre expérience</h3>
+            
+            <div class="question">
+                <p>1. Accueil et sourire du coiffeur</p>
+                <div class="stars" data-question="accueil">
+                    <span class="star" onclick="rate(this, 1)">⭐</span>
+                    <span class="star" onclick="rate(this, 2)">⭐</span>
+                    <span class="star" onclick="rate(this, 3)">⭐</span>
+                    <span class="star" onclick="rate(this, 4)">⭐</span>
+                    <span class="star" onclick="rate(this, 5)">⭐</span>
+                </div>
+            </div>
+            
+            <div class="question">
+                <p>2. Qualité de la coupe/coiffure</p>
+                <div class="stars" data-question="qualite">
+                    <span class="star" onclick="rate(this, 1)">⭐</span>
+                    <span class="star" onclick="rate(this, 2)">⭐</span>
+                    <span class="star" onclick="rate(this, 3)">⭐</span>
+                    <span class="star" onclick="rate(this, 4)">⭐</span>
+                    <span class="star" onclick="rate(this, 5)">⭐</span>
+                </div>
+            </div>
+            
+            <div class="question">
+                <p>3. Propreté du salon</p>
+                <div class="stars" data-question="proprete">
+                    <span class="star" onclick="rate(this, 1)">⭐</span>
+                    <span class="star" onclick="rate(this, 2)">⭐</span>
+                    <span class="star" onclick="rate(this, 3)">⭐</span>
+                    <span class="star" onclick="rate(this, 4)">⭐</span>
+                    <span class="star" onclick="rate(this, 5)">⭐</span>
+                </div>
+            </div>
+            
+            <div class="question">
+                <p>4. Ambiance et confort</p>
+                <div class="stars" data-question="ambiance">
+                    <span class="star" onclick="rate(this, 1)">⭐</span>
+                    <span class="star" onclick="rate(this, 2)">⭐</span>
+                    <span class="star" onclick="rate(this, 3)">⭐</span>
+                    <span class="star" onclick="rate(this, 4)">⭐</span>
+                    <span class="star" onclick="rate(this, 5)">⭐</span>
+                </div>
+            </div>
+            
+            <div class="question">
+                <p>5. Respect du client et écoute</p>
+                <div class="stars" data-question="respect">
+                    <span class="star" onclick="rate(this, 1)">⭐</span>
+                    <span class="star" onclick="rate(this, 2)">⭐</span>
+                    <span class="star" onclick="rate(this, 3)">⭐</span>
+                    <span class="star" onclick="rate(this, 4)">⭐</span>
+                    <span class="star" onclick="rate(this, 5)">⭐</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h3>💬 Commentaire (optionnel)</h3>
+            <textarea id="commentaire" placeholder="Dites-nous ce qui s'est passé..."></textarea>
+        </div>
+        
+        <button class="btn-submit" onclick="submitFeedback()" id="btnSubmit">Envoyer mon évaluation</button>
+        
+        <div class="complaint-link">
+            <a href="/reclamation">Vous avez une réclamation ? Cliquez ici</a>
+        </div>
+    </div>
+    
+    <div class="success-msg" id="successMsg">
+        <div class="emoji">✅</div>
+        <h2>Merci pour votre évaluation !</h2>
+        <p id="successText">Votre avis aide à améliorer nos services.</p>
+    </div>
+    
+    <script>
+        const ratings = {};
+        let employeId = new URLSearchParams(window.location.search).get('emp') || 'unknown';
+        let clientPhone = new URLSearchParams(window.location.search).get('phone') || '';
+        
+        function rate(star, value) {
+            const container = star.parentElement;
+            const question = container.dataset.question;
+            ratings[question] = value;
+            
+            const stars = container.querySelectorAll('.star');
+            stars.forEach((s, i) => {
+                s.classList.toggle('active', i < value);
+            });
+        }
+        
+        function submitFeedback() {
+            if (Object.keys(ratings).length < 5) {
+                alert('Veuillez évaluer tous les critères');
+                return;
+            }
+            
+            const moyenne = Math.round((ratings.accueil + ratings.qualite + ratings.proprete + ratings.ambiance + ratings.respect) / 5);
+            const commentaire = document.getElementById('commentaire').value.trim();
+            
+            // Sauvegarder localement
+            const feedback = {
+                employe_id: employeId,
+                client_phone: clientPhone,
+                ratings: ratings,
+                moyenne: moyenne,
+                commentaire: commentaire,
+                date: new Date().toISOString()
+            };
+            
+            // Envoyer au backend
+            fetch('https://kadio-cerveau-production.up.railway.app/api/feedback', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(feedback)
+            }).catch(err => console.log('API offline:', err));
+            
+            let allFeedback = JSON.parse(localStorage.getItem('kadio_feedback') || '[]');
+            allFeedback.push(feedback);
+            localStorage.setItem('kadio_feedback', JSON.stringify(allFeedback));
+            
+            // Afficher résultat
+            document.getElementById('formContainer').style.display = 'none';
+            document.getElementById('successMsg').classList.add('show');
+            
+            if (moyenne >= 4) {
+                document.getElementById('successText').innerHTML = 
+                    'Merci ! Votre satisfaction est notre priorité.<br><br>' +
+                    '<a href="https://g.co/kgs/kadio-coiffure" style="color:#C9A84C;font-weight:bold;">Laisser un avis Google ⭐</a>';
+            } else if (moyenne <= 2) {
+                document.getElementById('successText').innerHTML = 
+                    'Nous sommes désolés de votre expérience. Le propriétaire va vous contacter rapidement.<br><br>' +
+                    '<a href="/reclamation?phone=' + clientPhone + '" style="color:#e57373;">Déposer une réclamation</a>';
+            }
+        }
+        
+        // Afficher nom employé si connu
+        const EMPLOYES = {
+            'wilfried': 'Wilfried',
+            'princesse': 'Princesse', 
+            'mariel': 'Mariel',
+            'aicha': 'Aicha',
+            'ange': 'Ange',
+            'othi': 'Othi'
+        };
+        if (EMPLOYES[employeId]) {
+            document.getElementById('employeName').textContent = 'Votre coiffeur : ' + EMPLOYES[employeId];
+        }
+    </script>
+</body>
+</html>

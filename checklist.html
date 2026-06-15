@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checklist Service — Kadio Coiffure</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #1a1a1a;
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 500px; margin: 0 auto; }
+        .header {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 2px solid #C9A84C;
+            margin-bottom: 20px;
+        }
+        .header .logo { font-size: 24px; font-weight: bold; color: #C9A84C; }
+        .header .subtitle { font-size: 14px; color: #aaa; margin-top: 5px; }
+        
+        .card {
+            background: #2a2a2a;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+        .card h3 {
+            color: #C9A84C;
+            font-size: 18px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .card .desc {
+            font-size: 13px;
+            color: #aaa;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        
+        .check-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: #333;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .check-item:hover { background: #3a3a3a; }
+        .check-item input[type="checkbox"] {
+            width: 24px;
+            height: 24px;
+            margin-right: 15px;
+            accent-color: #C9A84C;
+            cursor: pointer;
+        }
+        .check-item label {
+            flex: 1;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        .check-item .emoji { font-size: 20px; margin-right: 10px; }
+        .check-item.checked {
+            background: #1b3a1b;
+            border: 1px solid #7cb342;
+        }
+        .check-item.checked label { color: #7cb342; }
+        
+        .btn-submit {
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            border: none;
+            background: #C9A84C;
+            color: #1a1a1a;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        .btn-submit:disabled {
+            background: #555;
+            cursor: not-allowed;
+        }
+        
+        .result {
+            text-align: center;
+            padding: 30px;
+            background: #1b3a1b;
+            border-radius: 12px;
+            border: 2px solid #7cb342;
+            margin-top: 20px;
+        }
+        .result .emoji { font-size: 48px; }
+        .result h2 { color: #7cb342; margin-top: 10px; }
+        .result p { color: #aaa; margin-top: 10px; font-size: 14px; }
+        .result .score { font-size: 36px; font-weight: bold; color: #C9A84C; margin-top: 10px; }
+        
+        .login-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .login-screen input {
+            width: 100%;
+            max-width: 300px;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #444;
+            background: #1a1a1a;
+            color: #fff;
+            font-size: 16px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .login-screen input:focus { outline: none; border-color: #C9A84C; }
+        .login-screen button {
+            width: 100%;
+            max-width: 300px;
+            padding: 15px;
+            border-radius: 10px;
+            border: none;
+            background: #C9A84C;
+            color: #1a1a1a;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+    <div id="loginScreen" class="login-screen">
+        <div class="header" style="border: none; margin-bottom: 30px;">
+            <div class="logo">✂️ Checklist Service</div>
+            <div class="subtitle">Kadio Coiffure</div>
+        </div>
+        <input type="text" id="employePhone" placeholder="Votre numéro de téléphone" inputmode="numeric">
+        <input type="text" id="clientId" placeholder="ID Client (facultatif)" style="font-size: 14px;">
+        <button onclick="login()">Continuer</button>
+    </div>
+    
+    <div id="mainScreen" class="hidden">
+        <div class="container">
+            <div class="header">
+                <div class="logo">✂️ Checklist Service</div>
+                <div class="subtitle" id="employeName">Employé</div>
+            </div>
+            
+            <div class="card">
+                <h3>✅ Checklist post-service</h3>
+                <div class="desc">
+                    Cochez chaque action effectuée lors du service client. 
+                    Cette checklist impacte <strong>20% de votre score mensuel</strong>.
+                </div>
+                
+                <div class="check-item" onclick="toggleCheck(this, 'accueil_sourire')">
+                    <input type="checkbox" id="accueil_sourire" onchange="updateCheck(this)">
+                    <span class="emoji">😊</span>
+                    <label>Accueil avec sourire et salutation chaleureuse</label>
+                </div>
+                
+                <div class="check-item" onclick="toggleCheck(this, 'guider_place')">
+                    <input type="checkbox" id="guider_place" onchange="updateCheck(this)">
+                    <span class="emoji">🪑</span>
+                    <label>Guider le client vers sa place et l'aider à s'installer</label>
+                </div>
+                
+                <div class="check-item" onclick="toggleCheck(this, 'proposer_boisson')">
+                    <input type="checkbox" id="proposer_boisson" onchange="updateCheck(this)">
+                    <span class="emoji">🥤</span>
+                    <label>Proposer une boisson (eau, jus, café, thé)</label>
+                </div>
+                
+                <div class="check-item" onclick="toggleCheck(this, 'proposer_grignotine')">
+                    <input type="checkbox" id="proposer_grignotine" onchange="updateCheck(this)">
+                    <span class="emoji">🍪</span>
+                    <label>Proposer une grignotine (biscuits, friandises)</label>
+                </div>
+                
+                <div class="check-item" onclick="toggleCheck(this, 'annonce_attente')">
+                    <input type="checkbox" id="annonce_attente" onchange="updateCheck(this)">
+                    <span class="emoji">⏱️</span>
+                    <label>Annoncer le temps d'attente estimé si applicable</label>
+                </div>
+                
+                <div class="check-item" onclick="toggleCheck(this, 'telephone_range')">
+                    <input type="checkbox" id="telephone_range" onchange="updateCheck(this)">
+                    <span class="emoji">📵</span>
+                    <label>Téléphone rangé — pas de téléphone personnel pendant le service</label>
+                </div>
+            </div>
+            
+            <button class="btn-submit" id="submitBtn" onclick="submitChecklist()">
+                Enregistrer la checklist
+            </button>
+            
+            <div id="result" class="hidden"></div>
+            
+            <button onclick="logout()" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #e57373; background: transparent; color: #e57373; font-size: 14px; cursor: pointer; margin-top: 10px;">Déconnexion</button>
+        </div>
+    </div>
+    
+    <script>
+        const API_URL = 'https://kadio-cerveau-production.up.railway.app';
+        let employeId = null;
+        let clientId = null;
+        
+        function login() {
+            const phone = document.getElementById('employePhone').value.trim().replace(/-/g, '');
+            clientId = document.getElementById('clientId').value.trim() || 'ANONYME-' + Date.now();
+            
+            if (!phone) {
+                alert('Entrez votre numéro de téléphone');
+                return;
+            }
+            
+            // Vérifier si employé existe
+            fetch(`${API_URL}/api/employes`)
+                .then(r => r.json())
+                .then(employes => {
+                    const emp = employes.find(e => e.telephone === phone || e.telephone === '+1' + phone);
+                    if (emp) {
+                        employeId = emp.id;
+                        document.getElementById('employeName').textContent = emp.prenom;
+                        document.getElementById('loginScreen').classList.add('hidden');
+                        document.getElementById('mainScreen').classList.remove('hidden');
+                        localStorage.setItem('kadio_checklist_emp', JSON.stringify({id: emp.id, prenom: emp.prenom, phone}));
+                    } else {
+                        alert('Numéro non reconnu. Contactez Othi.');
+                    }
+                })
+                .catch(err => {
+                    console.error('Erreur:', err);
+                    // Mode hors ligne
+                    const localEmps = JSON.parse(localStorage.getItem('kadio_employes') || '[]');
+                    const emp = localEmps.find(e => e.phone === phone || e.telephone === phone);
+                    if (emp) {
+                        employeId = emp.id || 1;
+                        document.getElementById('employeName').textContent = emp.prenom || 'Employé';
+                        document.getElementById('loginScreen').classList.add('hidden');
+                        document.getElementById('mainScreen').classList.remove('hidden');
+                    } else {
+                        alert('Mode hors ligne - employé non trouvé en local');
+                    }
+                });
+        }
+        
+        function toggleCheck(el, id) {
+            const cb = document.getElementById(id);
+            cb.checked = !cb.checked;
+            updateCheck(cb);
+        }
+        
+        function updateCheck(cb) {
+            const item = cb.closest('.check-item');
+            if (cb.checked) {
+                item.classList.add('checked');
+            } else {
+                item.classList.remove('checked');
+            }
+            
+            const allChecked = document.querySelectorAll('.check-item input:checked').length;
+            const total = document.querySelectorAll('.check-item input').length;
+            document.getElementById('submitBtn').textContent = `Enregistrer (${allChecked}/${total} points)`;
+        }
+        
+        async function submitChecklist() {
+            const checks = {
+                employe_id: employeId,
+                client_id: clientId,
+                accueil_sourire: document.getElementById('accueil_sourire').checked ? 1 : 0,
+                guider_place: document.getElementById('guider_place').checked ? 1 : 0,
+                proposer_boisson: document.getElementById('proposer_boisson').checked ? 1 : 0,
+                proposer_grignotine: document.getElementById('proposer_grignotine').checked ? 1 : 0,
+                annonce_attente: document.getElementById('annonce_attente').checked ? 1 : 0,
+                telephone_range: document.getElementById('telephone_range').checked ? 1 : 0
+            };
+            
+            const total = 6;
+            const checked = Object.values(checks).filter(v => v === 1).length;
+            const score = Math.round((checked / total) * 100);
+            
+            try {
+                const res = await fetch(`${API_URL}/api/checklist`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(checks)
+                });
+                
+                if (res.ok) {
+                    showResult(score, checked, total);
+                } else {
+                    throw new Error('Erreur serveur');
+                }
+            } catch (err) {
+                console.log('Mode hors ligne, sauvegarde locale');
+                // Sauvegarde locale
+                const localChecks = JSON.parse(localStorage.getItem('kadio_checklist') || '[]');
+                localChecks.push({ ...checks, date: new Date().toISOString(), score });
+                localStorage.setItem('kadio_checklist', JSON.stringify(localChecks));
+                showResult(score, checked, total);
+            }
+        }
+        
+        function showResult(score, checked, total) {
+            const result = document.getElementById('result');
+            result.classList.remove('hidden');
+            
+            let emoji = score === 100 ? '🌟' : score >= 80 ? '👍' : score >= 60 ? '⚠️' : '❌';
+            let message = score === 100 ? 'Checklist parfaite !' : score >= 80 ? 'Bien joué !' : score >= 60 ? 'Peut mieux faire...' : 'Des points à améliorer';
+            
+            result.innerHTML = `
+                <div class="emoji">${emoji}</div>
+                <h2>${message}</h2>
+                <div class="score">${score}%</div>
+                <p>${checked}/${total} critères respectés</p>
+                <p style="margin-top: 15px; font-size: 12px; color: #888;">Cette checklist impacte 20% de votre score mensuel.</p>
+            `;
+            
+            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('submitBtn').textContent = 'Enregistré ✓';
+        }
+        
+        function logout() {
+            employeId = null;
+            localStorage.removeItem('kadio_checklist_emp');
+            document.getElementById('mainScreen').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('result').classList.add('hidden');
+            document.getElementById('submitBtn').disabled = false;
+            document.getElementById('submitBtn').textContent = 'Enregistrer la checklist';
+            document.querySelectorAll('.check-item input').forEach(cb => {
+                cb.checked = false;
+                cb.closest('.check-item').classList.remove('checked');
+            });
+        }
+        
+        // Auto-login
+        const saved = localStorage.getItem('kadio_checklist_emp');
+        if (saved) {
+            const emp = JSON.parse(saved);
+            employeId = emp.id;
+            document.getElementById('employeName').textContent = emp.prenom;
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('mainScreen').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
